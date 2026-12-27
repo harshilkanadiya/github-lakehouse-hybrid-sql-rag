@@ -1,0 +1,23 @@
+# Local data lake (raw, bronze, silver, warehouse) - never commit
+data/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# dbt
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

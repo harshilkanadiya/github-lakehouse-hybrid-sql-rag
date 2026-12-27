@@ -1,0 +1,9 @@
+repo_name,org,category,primary_language
+pytorch/pytorch,pytorch,ml,Python
+fastapi/fastapi,fastapi,infrastructure,Python
+duckdb/duckdb,duckdb,data,C++
+kubernetes/kubernetes,kubernetes,infrastructure,Go
+vllm-project/vllm,vllm-project,ml,Python
+apache/airflow,apache,data,Python
+dbt-labs/dbt-core,dbt-labs,data,Python
+langchain-ai/langgraph,langchain-ai,ml,Python
