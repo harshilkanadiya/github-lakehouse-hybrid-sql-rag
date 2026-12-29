@@ -9,12 +9,15 @@ STREAM_DATE ?= $(START)
 RATE        ?= 5000
 COMPOSE     := docker compose
 RPK         := $(COMPOSE) exec -T redpanda rpk
+DBT         := .venv/bin/dbt
+DBT_ARGS    := --project-dir dbt_project --profiles-dir dbt_project
+DAY_LIST    := $(PY) -c "import datetime as t; s = t.date.fromisoformat('$(START)'); print(*(s + t.timedelta(i) for i in range($(DAYS))))"
 
 .DEFAULT_GOAL := help
-.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark test lint fmt
+.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill sqlfluff test lint fmt
 
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 install: ## Create .venv and install the project with dev tools
 	python3 -m venv .venv
@@ -56,11 +59,24 @@ silver: ## Spark: raw + streamed Bronze -> Silver for DAYS days from START
 benchmark: ## Spark: before/after join plans, scan and storage numbers -> docs/spark_plans/
 	$(PY) -m spark_jobs.benchmark_plans --start $(START) --days $(DAYS)
 
+dbt: ## dbt: seeds, staging, marts, snapshot and all data tests -> data/warehouse.duckdb
+	$(DBT) build $(DBT_ARGS)
+
+snapshot-backfill: ## dbt: replay the SCD2 issue snapshot one day at a time (START, DAYS)
+	@for d in $$($(DAY_LIST)); do \
+		echo "== snapshot as of $$d"; \
+		$(DBT) snapshot $(DBT_ARGS) --vars "{as_of_date: '$$d'}" || exit 1; \
+	done
+
+sqlfluff: ## Lint the dbt SQL
+	.venv/bin/sqlfluff lint dbt_project
+
 test: ## Run the test suite
 	$(PY) -m pytest -q
 
-lint: ## Lint with ruff
+lint: ## Lint Python (ruff) and SQL (sqlfluff)
 	$(PY) -m ruff check .
+	.venv/bin/sqlfluff lint dbt_project
 
 fmt: ## Auto-format with ruff
 	$(PY) -m ruff format .

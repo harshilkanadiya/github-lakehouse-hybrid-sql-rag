@@ -1,0 +1,13 @@
+version: 2
+
+seeds:
+  - name: dim_target_repos
+    description: The 8 open-source repos this project tracks.
+    columns:
+      - name: repo_name
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ml, data, infrastructure]

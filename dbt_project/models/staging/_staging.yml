@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: stg_events
+    description: Every Silver event of the 8 target repos, typed and renamed.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - CommitCommentEvent
+                  - CreateEvent
+                  - DeleteEvent
+                  - DiscussionEvent
+                  - ForkEvent
+                  - GollumEvent
+                  - IssueCommentEvent
+                  - IssuesEvent
+                  - MemberEvent
+                  - PublicEvent
+                  - PullRequestEvent
+                  - PullRequestReviewCommentEvent
+                  - PullRequestReviewEvent
+                  - PullRequestReviewThreadEvent
+                  - PushEvent
+                  - ReleaseEvent
+                  - SponsorshipEvent
+                  - WatchEvent
+      - name: repo_name
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_target_repos')
+                field: repo_name
+      - name: event_at
+        data_tests: [not_null]
+
+  - name: stg_issues
+    description: >
+      One row per observation of an issue (from IssuesEvent and IssueCommentEvent), with the
+      issue's state at that moment. Pull requests are excluded.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: issue_key
+        data_tests: [not_null]
+      - name: issue_state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [open, closed]
+
+  - name: stg_comments
+    description: One row per comment on an issue or pull request.
+    columns:
+      - name: comment_id
+        data_tests: [unique, not_null]
+      - name: issue_key
+        data_tests: [not_null]
+
+  - name: stg_prs
+    description: One row per pull request event (opened, closed, reopened).
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: pr_key
+        data_tests: [not_null]
+      - name: action
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [opened, closed, reopened, edited, synchronize, assigned, unassigned,
+                         labeled, unlabeled, review_requested, ready_for_review,
+                         converted_to_draft]
+
+  - name: stg_pr_reviews
+    description: One row per submitted pull request review.
+    columns:
+      - name: review_id
+        data_tests: [unique, not_null]
+
+  - name: stg_release_notes
+    description: One row per published release, with its Markdown notes.
+    columns:
+      - name: release_id
+        data_tests: [unique, not_null]

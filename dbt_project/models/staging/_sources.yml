@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: silver
+    description: Silver Parquet written by spark_jobs/bronze_to_silver.py.
+    config:
+      external_location: >-
+        read_parquet('{{ env_var('DATA_DIR', 'data') }}/silver/{name}/**/*.parquet',
+        hive_partitioning = true)
+    tables:
+      - name: events
+        description: De-duplicated events of the 8 target repos, one row per event_id.
+      - name: github_daily_summary
+        description: All-of-GitHub activity per day and event type.
+
+  - name: raw
+    description: Raw files landed by the ingestion scripts.
+    tables:
+      - name: release_notes
+        description: Release notes from ingestion/fetch_release_docs.py (one JSON line per release).
+        config:
+          external_location: >-
+            read_json('{{ env_var('DATA_DIR', 'data') }}/raw/release_notes/*.jsonl',
+            format = 'newline_delimited')

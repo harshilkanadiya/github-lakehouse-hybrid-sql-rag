@@ -1,0 +1,19 @@
+oss_intel:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Relative paths resolve from where dbt runs (the repo root when using `make`).
+      path: "{{ env_var('DATA_DIR', 'data') }}/warehouse.duckdb"
+      threads: 4
+
+    # Optional: mirror the Gold marts to the free BigQuery Sandbox.
+    # pip install dbt-bigquery, run `gcloud auth application-default login`, then uncomment
+    # and use `--target bigquery`.
+    # bigquery:
+    #   type: bigquery
+    #   method: oauth
+    #   project: "{{ env_var('GCP_PROJECT') }}"
+    #   dataset: oss_intel
+    #   location: US
+    #   threads: 4

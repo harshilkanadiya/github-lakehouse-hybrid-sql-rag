@@ -1,0 +1,5 @@
+target/
+logs/
+dbt_packages/
+# dbt snapshot blocks are not plain Jinja, so the jinja templater cannot render them.
+snapshots/

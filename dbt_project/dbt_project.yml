@@ -1,0 +1,46 @@
+name: oss_intel
+version: "1.0.0"
+profile: oss_intel
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # Snapshot backfills pass a day here (see `make snapshot-backfill`); empty = all data.
+  as_of_date: ""
+  # A label matching this regex marks an issue as a bug ("bug", "kind/bug", "type: bug", ...).
+  bug_label_pattern: "(^|[^a-z])bug([^a-z]|$)|crash|regression"
+  # Event types that count as contributing (stars, forks and branch create/delete do not).
+  contribution_event_types:
+    - PushEvent
+    - PullRequestEvent
+    - PullRequestReviewEvent
+    - PullRequestReviewCommentEvent
+    - IssuesEvent
+    - IssueCommentEvent
+  # Cohort size for mart_contributor_retention: week (useful with 2+ weeks of data) or month.
+  cohort_grain: week
+  # Comments appended to each issue thread in mart_rag_documents.
+  rag_max_comments: 10
+
+models:
+  oss_intel:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  oss_intel:
+    +column_types:
+      repo_name: varchar
+      org: varchar
+      category: varchar
+      primary_language: varchar

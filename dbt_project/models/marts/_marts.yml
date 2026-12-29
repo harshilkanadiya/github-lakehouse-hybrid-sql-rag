@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: mart_repo_daily_health
+    description: >
+      Daily health per repo: issues and bugs opened/closed, PRs opened/merged, comments, active
+      (human) contributors, 7-day rolling averages and a bug-spike z-score versus the previous
+      7 days. Quiet days are present with zeros.
+    columns:
+      - name: health_key
+        description: repo_name|event_date
+        data_tests: [unique, not_null]
+      - name: repo_name
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_target_repos')
+                field: repo_name
+      - name: event_date
+        data_tests: [not_null]
+      - name: bugs_opened
+        description: Issues opened that carry a bug-like label.
+      - name: net_new_bugs_7d
+        description: Bugs opened minus bugs closed over the last 7 days (backlog growth).
+      - name: bug_spike_zscore
+        description: (bugs today - mean of previous 7 days) / their standard deviation.
+
+  - name: mart_pr_velocity
+    description: Weekly PR speed per repo, in hours (p50 = median, p90 = slowest 10%).
+    columns:
+      - name: velocity_key
+        description: repo_name|week_start
+        data_tests: [unique, not_null]
+      - name: week_start
+        data_tests: [not_null]
+
+  - name: mart_contributor_retention
+    description: >
+      Contributor cohorts: contributors grouped by the week (or month, var cohort_grain) they
+      were first seen, counted in each later period.
+      retention_rate = active_contributors / cohort_size.
+    columns:
+      - name: retention_key
+        data_tests: [unique, not_null]
+      - name: retention_rate
+        data_tests: [not_null]
+      - name: cohort_grain
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [week, month]
+
+  - name: mart_rag_documents
+    description: >
+      Text corpus for retrieval: issue threads (title, body, first human comments) and release
+      notes. content_hash changes whenever title or text changes.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: doc_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: repo_name
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: doc_type
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [issue_thread, release_note]
+      - name: issue_number
+        data_type: integer
+      - name: created_at
+        data_type: timestamp
+      - name: url
+        data_type: varchar
+      - name: title
+        data_type: varchar
+      - name: content_text
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: content_hash
+        data_type: varchar
+        constraints: [{type: not_null}]

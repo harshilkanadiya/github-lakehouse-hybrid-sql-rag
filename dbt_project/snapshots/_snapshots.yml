@@ -1,0 +1,13 @@
+version: 2
+
+snapshots:
+  - name: snap_issue_states
+    description: SCD Type 2 history of issue state; one version per real change.
+    columns:
+      - name: issue_key
+        data_tests: [not_null]
+      - name: issue_state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [open, closed]
