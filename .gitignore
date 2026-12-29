@@ -22,3 +22,7 @@ dbt_project/.user.yml
 .DS_Store
 .idea/
 .vscode/
+
+# Airflow (own venv + local metadata DB, logs)
+.venv-airflow/
+.airflow/

@@ -11,10 +11,17 @@ COMPOSE     := docker compose
 RPK         := $(COMPOSE) exec -T redpanda rpk
 DBT         := .venv/bin/dbt
 DBT_ARGS    := --project-dir dbt_project --profiles-dir dbt_project
+AIRFLOW_VERSION ?= 3.4.1
+AIRFLOW_PY  := $(shell python3 -c "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')")
+# Airflow lives in its own venv so its pinned packages never clash with the pipeline's.
+AIRFLOW_ENV := AIRFLOW_HOME=$(CURDIR)/.airflow AIRFLOW__CORE__DAGS_FOLDER=$(CURDIR)/orchestration/dags \
+	AIRFLOW__CORE__LOAD_EXAMPLES=False AIRFLOW__API__PORT=8081
+# Backfill end: midnight after the last day (runs are stamped 03:00 of the day they cover).
+BACKFILL_TO  = $(shell $(PY) -c "import datetime as t; print(t.date.fromisoformat('$(START)') + t.timedelta($(DAYS)))")
 DAY_LIST    := $(PY) -c "import datetime as t; s = t.date.fromisoformat('$(START)'); print(*(s + t.timedelta(i) for i in range($(DAYS))))"
 
 .DEFAULT_GOAL := help
-.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill sqlfluff test lint fmt
+.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill vectors vectors-dry-run airflow-install airflow airflow-backfill airflow-check sqlfluff test lint fmt
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -67,6 +74,30 @@ snapshot-backfill: ## dbt: replay the SCD2 issue snapshot one day at a time (STA
 		echo "== snapshot as of $$d"; \
 		$(DBT) snapshot $(DBT_ARGS) --vars "{as_of_date: '$$d'}" || exit 1; \
 	done
+
+vectors: ## Embed new/changed documents into pgvector (needs `make up` and `make dbt`)
+	$(PY) -m rag.sync_vectors
+
+vectors-dry-run: ## Show which documents the vector sync would embed, change nothing
+	$(PY) -m rag.sync_vectors --dry-run
+
+airflow-install: ## Install Airflow into its own venv (.venv-airflow)
+	python3 -m venv .venv-airflow
+	.venv-airflow/bin/pip install --upgrade pip
+	.venv-airflow/bin/pip install "apache-airflow==$(AIRFLOW_VERSION)" \
+		--constraint https://raw.githubusercontent.com/apache/airflow/constraints-$(AIRFLOW_VERSION)/constraints-$(AIRFLOW_PY).txt
+
+airflow: ## Start Airflow (UI on http://localhost:8081, login printed on start)
+	$(AIRFLOW_ENV) .venv-airflow/bin/airflow standalone
+
+airflow-backfill: ## Airflow: one run per day for DAYS days from START, in date order
+	$(AIRFLOW_ENV) .venv-airflow/bin/airflow backfill create --dag-id oss_intel_daily \
+		--from-date $(START) --to-date $(BACKFILL_TO) --reprocess-behavior failed $(BACKFILL_ARGS)
+
+airflow-check: ## Check that the DAG imports cleanly in Airflow
+	$(AIRFLOW_ENV) .venv-airflow/bin/airflow db migrate >/dev/null
+	$(AIRFLOW_ENV) .venv-airflow/bin/airflow dags list-import-errors
+	$(AIRFLOW_ENV) .venv-airflow/bin/airflow dags list | grep oss_intel_daily
 
 sqlfluff: ## Lint the dbt SQL
 	.venv/bin/sqlfluff lint dbt_project

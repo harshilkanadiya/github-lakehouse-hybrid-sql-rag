@@ -14,7 +14,7 @@ The full design is in [`oss_engineering_intelligence_platform_blueprint.md`](oss
 - [x] **Phase 1** Ingestion: GH Archive downloader, release-notes fetcher, Redpanda stream with dead-letter queue, Bronze Parquet
 - [x] **Phase 2** PySpark Bronze to Silver: validation, de-duplication, broadcast join, partitioned Parquet, benchmarks
 - [x] **Phase 3** dbt + DuckDB: staging models, SCD2 issue snapshot, 4 Gold marts, 57 data tests, sqlfluff
-- [ ] Phase 4 Airflow + incremental vector sync
+- [x] **Phase 4** Airflow DAG + incremental embedding sync into Postgres/pgvector (content-hash change detection)
 - [ ] Phase 5 Hybrid retrieval + reranker
 - [ ] Phase 6 LangGraph agent + SQL guardrail + FastAPI
 - [ ] Phase 7 Evaluation harness
@@ -130,6 +130,61 @@ Design choices worth knowing:
 (e.g. `kubernetes/kubernetes#129060` open on Jan 6 21:47, closed Jan 7 15:13). Median time to
 merge ranges from 17 h (vLLM) to 449 h (Kubernetes).
 
+## Phase 4: Airflow + incremental vector sync
+
+```text
+mart_rag_documents ──► chunker ──► bge-small (PyTorch) ──► Postgres: rag_chunks
+   (DuckDB, with       (structure-   384-dim vectors         ├─ embedding vector(384), HNSW index
+    content_hash)       aware)                               ├─ content_tsv tsvector, GIN index
+        │                                                    └─ vector_sync_state / vector_sync_runs
+        └── compare content_hash with vector_sync_state: embed only new or changed documents
+```
+
+| File | What it does |
+| --- | --- |
+| `rag/chunker.py` | Cleans issue text (HTML comments, empty template sections, control characters), splits it along its own structure (sections, then comments, paragraphs, lines, words) into chunks of at most 400 model tokens with a 64-token overlap, and starts every chunk with `[repo] Issue #n: title` |
+| `rag/embedder.py` | Runs `BAAI/bge-small-en-v1.5` locally with sentence-transformers (CUDA, Apple MPS or CPU) |
+| `rag/sync_vectors.py` | The incremental sync: diff, embed, write, prune, log the run |
+| `orchestration/dags/oss_intel_dag.py` | Airflow DAG: download, optional stream, Spark, dbt, vector sync, once per day |
+
+```text
+download_gh_archive ─► stream_to_bronze ─► spark_bronze_to_silver ─┐
+fetch_release_notes ───────────────────────────────────────────────┴─► dbt_build ─► sync_vectors
+```
+
+Design choices worth knowing:
+
+- **Only changed documents are embedded.** Each document's `content_hash` is compared with the
+  one stored in `vector_sync_state`; documents that left the mart are deleted with their chunks.
+  The stored value also includes an *index version* (embedding model + chunker version), so
+  switching the model or changing the chunking rules re-embeds everything automatically.
+- **Crash-safe.** Documents are written 64 at a time, each batch in its own transaction (old
+  chunks deleted, new ones inserted, state updated). A crash loses at most one batch, and the
+  next run continues where it stopped. This was tested for real: a NUL byte in one issue crashed
+  the first DAG run, and the re-run embedded only what was left.
+- **Airflow stays out of the project's packages.** It runs in its own `.venv-airflow` and every
+  task calls one of the project's `make` commands. Runs cover one whole day each
+  (`{{ ds }}`, started at 03:00 UTC the next day), one run at a time, and `dbt_build` waits for
+  the previous day (`depends_on_past`) so the SCD2 snapshot records history in order.
+- **Every run is logged** in `vector_sync_runs` (documents new / changed / unchanged / deleted,
+  chunks written, skip rate, seconds).
+
+**Verified (4-core CPU, no GPU):**
+
+| Run | Documents | Embedded | Skipped | Time |
+| --- | --- | --- | --- | --- |
+| First full sync (3 days) | 628 | 628 docs, 3,889 chunks | 0% | 5.3 min |
+| Same data again | 628 | 0 | **100%** | 0.4 s |
+| Next day through the DAG (2025-01-09) | 862 | 234 new + 67 changed | **65%** | 2.5 min |
+| Same day again | 862 | 0 | **100%** | 0.4 s |
+| Full rebuild after a chunker change | 862 | 862 docs, 5,347 chunks | 0% (on purpose) | 6.2 min |
+
+The daily skip rate grows with the history: after 3 days a new day is a large share of the
+corpus; over 14 days most threads are untouched on any given day. The whole DAG for one day
+(download, Spark, dbt with 57 checks, sync) ran in 2 min 39 s. Chunks average 337 tokens and
+never exceed 400 (the model reads up to 512). 51 documents (6%, mostly pasted logs) hit the
+24-chunk cap.
+
 ## Quickstart
 
 Needs Docker, Python 3.11+, Java 17 or 21 (for Spark), `make` (Mac/Linux/WSL) and ~15 GB free
@@ -147,8 +202,25 @@ make silver START=2025-01-06 DAYS=3     # Spark: Bronze -> Silver
 make benchmark START=2025-01-06 DAYS=1  # Spark: before/after numbers -> docs/spark_plans/
 make snapshot-backfill START=2025-01-06 DAYS=3   # dbt: SCD2 history, one day at a time
 make dbt                      # dbt: build all models and run all data tests
+make vectors                  # embed new/changed documents into pgvector (needs `make up`)
 make lint                     # ruff + sqlfluff
 ```
+
+Run the whole pipeline with Airflow (UI on <http://localhost:8081>; the admin password is printed
+when it starts and saved in `.airflow/simple_auth_manager_passwords.json.generated`):
+
+```bash
+make airflow-install          # Airflow in its own venv (.venv-airflow), once
+make airflow                  # start Airflow, then turn on the oss_intel_daily DAG
+```
+
+Backfill past days in order (in a second terminal):
+
+```bash
+make airflow-backfill START=2025-01-06 DAYS=3
+```
+
+The first `make vectors` downloads the embedding model (~130 MB) from Hugging Face.
 
 `make dbt` needs the release notes from `make releases` (it reads `data/raw/release_notes/`).
 Open the warehouse with `.venv/bin/python -c "import duckdb; duckdb.connect('data/warehouse.duckdb')"`

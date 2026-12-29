@@ -16,6 +16,9 @@ dependencies = [
     "pyspark>=4.0,<5",  # needs Java 17 or 21
     "dbt-core>=1.10,<2",
     "dbt-duckdb>=1.10,<2",
+    "sentence-transformers>=3,<6",  # pulls in PyTorch
+    "psycopg[binary]>=3.2,<4",
+    "pgvector>=0.3,<1",
 ]
 
 [project.optional-dependencies]
@@ -26,7 +29,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["ingestion*", "spark_jobs*"]
+include = ["ingestion*", "spark_jobs*", "rag*"]
 
 [tool.ruff]
 line-length = 100
