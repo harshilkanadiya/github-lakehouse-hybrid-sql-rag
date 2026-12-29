@@ -1,0 +1,29 @@
+{
+  "days": [
+    "2025-01-06"
+  ],
+  "rows": 5213641,
+  "runs": 3,
+  "spark_version": "4.3.0",
+  "machine": "Linux x86_64, 4 cores",
+  "generated_at": "2026-12-29T06:00:18+00:00",
+  "join": {
+    "sort_merge_join_aqe_off_s": 20.68,
+    "broadcast_join_aqe_on_s": 5.26,
+    "speedup_x": 3.93,
+    "sort_merge_shuffles": 2,
+    "broadcast_shuffles": 0
+  },
+  "scan": {
+    "scan_raw_json_s": 18.21,
+    "scan_parquet_s": 1.05,
+    "scan_speedup_x": 17.34
+  },
+  "storage": {
+    "raw_json_mb": 18744,
+    "raw_json_gzip_mb": 2566,
+    "bronze_parquet_zstd_mb": 1880,
+    "compression_vs_json_x": 10.0,
+    "compression_vs_gzip_x": 1.36
+  }
+}

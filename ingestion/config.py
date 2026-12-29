@@ -29,8 +29,13 @@ _load_dotenv()
 DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data"))
 RAW_GHARCHIVE_DIR = DATA_DIR / "raw" / "gharchive"
 RAW_RELEASES_DIR = DATA_DIR / "raw" / "release_notes"
-BRONZE_EVENTS_DIR = DATA_DIR / "bronze" / "events"
+BRONZE_EVENTS_DIR = DATA_DIR / "bronze" / "events"  # landed by the Kafka consumer
+BRONZE_BATCH_DIR = DATA_DIR / "bronze" / "gharchive_batch"  # landed by Spark from raw files
 DLQ_AUDIT_DIR = DATA_DIR / "bronze" / "dlq_audit"
+SILVER_EVENTS_DIR = DATA_DIR / "silver" / "events"
+SILVER_SUMMARY_DIR = DATA_DIR / "silver" / "github_daily_summary"
+SILVER_METRICS_DIR = DATA_DIR / "silver" / "_metrics"  # "_" prefix: Spark/DuckDB readers skip it
+SPARK_PLANS_DIR = PROJECT_ROOT / "docs" / "spark_plans"
 
 # --- Kafka / Redpanda ---
 KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:19092")

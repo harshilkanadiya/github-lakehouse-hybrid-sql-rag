@@ -1,0 +1,63 @@
+== Physical Plan ==
+AdaptiveSparkPlan (10)
++- Project (9)
+   +- BroadcastHashJoin Inner BuildRight (8)
+      :- Project (3)
+      :  +- Filter (2)
+      :     +- Scan parquet  (1)
+      +- BroadcastExchange (7)
+         +- Project (6)
+            +- Filter (5)
+               +- Scan csv  (4)
+
+
+(1) Scan parquet 
+Output [13]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, reject_reason#11, dt#12]
+Batched: true
+Location: InMemoryFileIndex [data/bronze/gharchive_batch]
+PartitionFilters: [isnotnull(dt#12), (dt#12 = 2025-01-06)]
+PushedFilters: [IsNull(reject_reason), IsNotNull(repo_name)]
+ReadSchema: struct<event_id:string,event_type:string,actor_id:bigint,actor_login:string,repo_id:bigint,repo_name:string,org_login:string,is_public:boolean,created_at:timestamp,payload_json:string,ingested_at:timestamp,reject_reason:string>
+
+(2) Filter
+Input [13]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, reject_reason#11, dt#12]
+Condition : (isnull(reject_reason#11) AND isnotnull(repo_name#5))
+
+(3) Project
+Output [11]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10]
+Input [13]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, reject_reason#11, dt#12]
+
+(4) Scan csv 
+Output [4]: [repo_name#46, org#47, category#48, primary_language#49]
+Batched: false
+Location: InMemoryFileIndex [file:/home/user/github-lakehouse-hybrid-sql-rag/dbt_project/seeds/dim_target_repos.csv]
+PushedFilters: [IsNotNull(repo_name)]
+ReadSchema: struct<repo_name:string,org:string,category:string,primary_language:string>
+
+(5) Filter
+Input [4]: [repo_name#46, org#47, category#48, primary_language#49]
+Condition : isnotnull(repo_name#46)
+
+(6) Project
+Output [4]: [repo_name#46, org#47 AS repo_org#50, category#48 AS repo_category#51, primary_language#49]
+Input [4]: [repo_name#46, org#47, category#48, primary_language#49]
+
+(7) BroadcastExchange
+Input [4]: [repo_name#46, repo_org#50, repo_category#51, primary_language#49]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=513]
+
+(8) BroadcastHashJoin
+Left keys [1]: [repo_name#5]
+Right keys [1]: [repo_name#46]
+Join type: Inner
+Join condition: None
+
+(9) Project
+Output [14]: [repo_name#5, event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, repo_org#50, repo_category#51, primary_language#49]
+Input [15]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, repo_name#46, repo_org#50, repo_category#51, primary_language#49]
+
+(10) AdaptiveSparkPlan
+Output [14]: [repo_name#5, event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, repo_org#50, repo_category#51, primary_language#49]
+Arguments: isFinalPlan=false
+
+

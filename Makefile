@@ -11,7 +11,7 @@ COMPOSE     := docker compose
 RPK         := $(COMPOSE) exec -T redpanda rpk
 
 .DEFAULT_GOAL := help
-.PHONY: help install up down topics download releases ingest produce consume stream test lint fmt
+.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark test lint fmt
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -49,6 +49,12 @@ stream: topics ## Run producer and consumer together
 	$(PY) -m ingestion.kafka_consumer_bronze --idle-timeout 30 & \
 	$(PY) -m ingestion.kafka_producer --date $(STREAM_DATE) --rate $(RATE); \
 	wait
+
+silver: ## Spark: raw + streamed Bronze -> Silver for DAYS days from START
+	$(PY) -m spark_jobs.bronze_to_silver --start $(START) --days $(DAYS)
+
+benchmark: ## Spark: before/after join plans, scan and storage numbers -> docs/spark_plans/
+	$(PY) -m spark_jobs.benchmark_plans --start $(START) --days $(DAYS)
 
 test: ## Run the test suite
 	$(PY) -m pytest -q

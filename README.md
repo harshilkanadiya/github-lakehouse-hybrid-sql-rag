@@ -12,7 +12,7 @@ The full design is in [`oss_engineering_intelligence_platform_blueprint.md`](oss
 
 - [x] **Phase 0** Project skeleton: Docker Compose, Makefile, pyproject, repo seed
 - [x] **Phase 1** Ingestion: GH Archive downloader, release-notes fetcher, Redpanda stream with dead-letter queue, Bronze Parquet
-- [ ] Phase 2 PySpark Bronze to Silver
+- [x] **Phase 2** PySpark Bronze to Silver: validation, de-duplication, broadcast join, partitioned Parquet, benchmarks
 - [ ] Phase 3 dbt + DuckDB marts
 - [ ] Phase 4 Airflow + incremental vector sync
 - [ ] Phase 5 Hybrid retrieval + reranker
@@ -51,9 +51,47 @@ GitHub REST API ──fetch──► data/raw/release_notes/<owner>__<repo>.json
 - 1 real hour of GH Archive (2025-01-06 15:00 UTC): 138 MB, **252,349 events, 0 rejected** by the schema
 - End-to-end stream of 60,000 events: **617 corrupted (1.03%), 617 caught** in the dead-letter queue, 59,383 rows in Bronze, no duplicates
 
+## Phase 2: Bronze to Silver with PySpark
+
+```text
+data/raw/gharchive/*.json.gz ──► data/bronze/gharchive_batch/dt=…   (raw JSON landed once as Parquet)
+                                        │  + data/bronze/events/dt=…   (streamed Bronze from Phase 1)
+                                        ▼
+                         de-duplicate on event_id (newest copy wins)
+                          │                                     │
+         all repos, 7 narrow columns                 broadcast join with the 8 target repos
+                          ▼                                     ▼
+data/silver/github_daily_summary/event_date=…   data/silver/events/event_date=…/event_type=…
+```
+
+| File | What it does |
+| --- | --- |
+| `spark_jobs/session.py` | One SparkSession setup: AQE, dynamic partition overwrite, zstd, UTC |
+| `spark_jobs/bronze_to_silver.py` | Lands raw JSON as Bronze Parquet (skips days already landed), then builds Silver: de-duplication, all-repos daily summary, broadcast join to the 8 repos, payload fields |
+| `spark_jobs/benchmark_plans.py` | Times sort-merge vs broadcast join, JSON vs Parquet scans, and storage size; saves plans to `docs/spark_plans/` |
+
+Design choices worth knowing:
+
+- **Nothing is cached.** The summary de-duplicates using only 7 small columns, and the
+  target events are filtered by the broadcast join before de-duplicating, so the big shuffle
+  never carries the JSON payloads. (A first version that cached the full rows ran out of
+  memory on a real day.)
+- **Idempotent re-runs.** Dynamic partition overwrite means re-running a day replaces only
+  that day's partitions; a test checks the other days' files are untouched.
+- **Same contract as the stream.** Raw rows failing the event contract keep a
+  `reject_reason` in batch Bronze instead of reaching Silver.
+
+**Verified on a real day (2025-01-06, 5,213,641 events, 4-core machine)**
+
+- Raw JSON to Bronze Parquet: 44 s (~118k rows/s); Bronze to Silver: 18 s (~290k rows/s)
+- 3,433 duplicates removed: exactly the events that arrived through both batch and stream
+- Join **3.9x faster** with broadcast + AQE (2 shuffles to 0), scans **17x faster** on
+  Parquet, storage **10x smaller** than JSON. Details: [`docs/spark_plans/`](docs/spark_plans/README.md)
+
 ## Quickstart
 
-Needs Docker, Python 3.11+, `make` (Mac/Linux/WSL) and ~10 GB free disk for 3 days of data.
+Needs Docker, Python 3.11+, Java 17 or 21 (for Spark), `make` (Mac/Linux/WSL) and ~15 GB free
+disk for 3 days of data.
 
 ```bash
 cp .env.example .env          # then paste a GitHub token into GITHUB_TOKEN
@@ -63,6 +101,8 @@ make up                       # start Redpanda, Redpanda Console, Postgres
 make download START=2025-01-06 DAYS=3   # ~10 GB of raw GH Archive files
 make releases                 # release notes for the 8 repos
 make stream STREAM_DATE=2025-01-06      # producer + consumer -> Bronze + DLQ
+make silver START=2025-01-06 DAYS=3     # Spark: Bronze -> Silver
+make benchmark START=2025-01-06 DAYS=1  # Spark: before/after numbers -> docs/spark_plans/
 ```
 
 Browse topics (including the dead-letter queue) in Redpanda Console at <http://localhost:8080>.

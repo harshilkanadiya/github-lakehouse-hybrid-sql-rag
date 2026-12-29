@@ -1,0 +1,77 @@
+== Physical Plan ==
+* Project (13)
++- * SortMergeJoin Inner (12)
+   :- * Sort (6)
+   :  +- Exchange (5)
+   :     +- * Project (4)
+   :        +- * Filter (3)
+   :           +- * ColumnarToRow (2)
+   :              +- Scan parquet  (1)
+   +- * Sort (11)
+      +- Exchange (10)
+         +- * Project (9)
+            +- * Filter (8)
+               +- Scan csv  (7)
+
+
+(1) Scan parquet 
+Output [13]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, reject_reason#11, dt#12]
+Batched: true
+Location: InMemoryFileIndex [data/bronze/gharchive_batch]
+PartitionFilters: [isnotnull(dt#12), (dt#12 = 2025-01-06)]
+PushedFilters: [IsNull(reject_reason), IsNotNull(repo_name)]
+ReadSchema: struct<event_id:string,event_type:string,actor_id:bigint,actor_login:string,repo_id:bigint,repo_name:string,org_login:string,is_public:boolean,created_at:timestamp,payload_json:string,ingested_at:timestamp,reject_reason:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [13]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, reject_reason#11, dt#12]
+
+(3) Filter [codegen id : 1]
+Input [13]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, reject_reason#11, dt#12]
+Condition : (isnull(reject_reason#11) AND isnotnull(repo_name#5))
+
+(4) Project [codegen id : 1]
+Output [11]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10]
+Input [13]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, reject_reason#11, dt#12]
+
+(5) Exchange
+Input [11]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10]
+Arguments: hashpartitioning(repo_name#5, 64), ENSURE_REQUIREMENTS, [plan_id=113]
+
+(6) Sort [codegen id : 2]
+Input [11]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10]
+Arguments: [repo_name#5 ASC NULLS FIRST], false, 0
+
+(7) Scan csv 
+Output [4]: [repo_name#46, org#47, category#48, primary_language#49]
+Batched: false
+Location: InMemoryFileIndex [file:/home/user/github-lakehouse-hybrid-sql-rag/dbt_project/seeds/dim_target_repos.csv]
+PushedFilters: [IsNotNull(repo_name)]
+ReadSchema: struct<repo_name:string,org:string,category:string,primary_language:string>
+
+(8) Filter [codegen id : 3]
+Input [4]: [repo_name#46, org#47, category#48, primary_language#49]
+Condition : isnotnull(repo_name#46)
+
+(9) Project [codegen id : 3]
+Output [4]: [repo_name#46, org#47 AS repo_org#50, category#48 AS repo_category#51, primary_language#49]
+Input [4]: [repo_name#46, org#47, category#48, primary_language#49]
+
+(10) Exchange
+Input [4]: [repo_name#46, repo_org#50, repo_category#51, primary_language#49]
+Arguments: hashpartitioning(repo_name#46, 64), ENSURE_REQUIREMENTS, [plan_id=122]
+
+(11) Sort [codegen id : 4]
+Input [4]: [repo_name#46, repo_org#50, repo_category#51, primary_language#49]
+Arguments: [repo_name#46 ASC NULLS FIRST], false, 0
+
+(12) SortMergeJoin [codegen id : 5]
+Left keys [1]: [repo_name#5]
+Right keys [1]: [repo_name#46]
+Join type: Inner
+Join condition: None
+
+(13) Project [codegen id : 5]
+Output [14]: [repo_name#5, event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, repo_org#50, repo_category#51, primary_language#49]
+Input [15]: [event_id#0, event_type#1, actor_id#2L, actor_login#3, repo_id#4L, repo_name#5, org_login#6, is_public#7, created_at#8, payload_json#9, ingested_at#10, repo_name#46, repo_org#50, repo_category#51, primary_language#49]
+
+
