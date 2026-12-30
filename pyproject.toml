@@ -19,6 +19,14 @@ dependencies = [
     "sentence-transformers>=3,<6",  # pulls in PyTorch
     "psycopg[binary]>=3.2,<4",
     "pgvector>=0.3,<1",
+    "langgraph>=1.0,<2",
+    "langchain-core>=1.0,<2",
+    "langchain-openai>=1.0,<2",  # talks to Gemini through its OpenAI-compatible endpoint
+    "sqlglot>=27",
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.30,<1",
+    "arize-phoenix-otel>=0.12,<1",
+    "openinference-instrumentation-langchain>=0.1.50,<1",
 ]
 
 [project.optional-dependencies]
@@ -29,7 +37,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["ingestion*", "spark_jobs*", "rag*"]
+include = ["ingestion*", "spark_jobs*", "rag*", "agent*", "api*"]
 
 [tool.ruff]
 line-length = 100

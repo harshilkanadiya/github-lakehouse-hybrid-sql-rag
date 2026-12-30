@@ -1,6 +1,6 @@
 # Profiles keep a 16 GB laptop happy: start only what the current step needs.
 #   pipeline -> Redpanda (Kafka), Redpanda Console, Postgres
-#   serving  -> Postgres (API + Phoenix are added in later phases)
+#   serving  -> Postgres + Arize Phoenix (traces of the agent; the API runs with `make api`)
 name: oss-intel
 
 services:
@@ -55,6 +55,20 @@ services:
       timeout: 5s
       retries: 20
 
+  phoenix:
+    image: arizephoenix/phoenix:version-23.5.0
+    profiles: ["serving"]
+    ports:
+      - "6006:6006"     # Phoenix UI + OpenTelemetry (OTLP/HTTP) trace collector
+    volumes:
+      - phoenix-data:/mnt/data
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data
+      # Local dev only: Phoenix asks for a login on any non-loopback connection, and from
+      # inside Docker even your laptop is "non-loopback". Don't expose port 6006 publicly.
+      PHOENIX_ENABLE_AUTH: "false"
+
 volumes:
   redpanda-data:
   postgres-data:
+  phoenix-data:

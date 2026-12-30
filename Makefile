@@ -22,7 +22,7 @@ BACKFILL_TO  = $(shell $(PY) -c "import datetime as t; print(t.date.fromisoforma
 DAY_LIST    := $(PY) -c "import datetime as t; s = t.date.fromisoformat('$(START)'); print(*(s + t.timedelta(i) for i in range($(DAYS))))"
 
 .DEFAULT_GOAL := help
-.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill vectors vectors-dry-run search airflow-install airflow airflow-backfill airflow-check sqlfluff test lint fmt
+.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill vectors vectors-dry-run search ask api up-serving airflow-install airflow airflow-backfill airflow-check sqlfluff test lint fmt
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -34,6 +34,9 @@ install: ## Create .venv and install the project with dev tools
 
 up: ## Start Redpanda, Redpanda Console and Postgres
 	$(COMPOSE) --profile pipeline up -d --wait
+
+up-serving: ## Start Postgres + Arize Phoenix (UI http://localhost:6006) for the agent/API
+	$(COMPOSE) --profile serving up -d --wait
 
 down: ## Stop all containers (data volumes are kept)
 	$(COMPOSE) --profile pipeline --profile serving down
@@ -84,6 +87,12 @@ vectors-dry-run: ## Show which documents the vector sync would embed, change not
 
 search: ## Search the index: make search Q="your question" [MODE=all] [ARGS="--repo vllm-project/vllm"]
 	$(PY) -m rag.retriever "$(Q)" --mode $(MODE) $(ARGS)
+
+ask: ## Ask the agent: make ask Q="which repo merges PRs fastest?" [ARGS=--json]
+	$(PY) -m agent "$(Q)" $(ARGS)
+
+api: ## Run the API on http://localhost:8000 (docs at /docs); needs `make up-serving`
+	$(PY) -m uvicorn api.main:app --port 8000
 
 airflow-install: ## Install Airflow into its own venv (.venv-airflow)
 	python3 -m venv .venv-airflow
