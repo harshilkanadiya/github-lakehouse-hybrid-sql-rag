@@ -36,6 +36,7 @@ class MemoryStore:
         self.chunks: dict[str, dict] = {}
         self.state: dict[str, tuple[str, str]] = {}
         self.runs: list[dict] = []
+        self.stats_refreshes: list[bool] = []
 
     def synced_state(self):
         return dict(self.state)
@@ -55,6 +56,9 @@ class MemoryStore:
 
     def record_run(self, stats):
         self.runs.append(dict(stats))
+
+    def refresh_search_stats(self, force=False):
+        self.stats_refreshes.append(force)
 
 
 def doc(n: int, text: str = "short body") -> dict:
@@ -106,6 +110,8 @@ def test_first_run_embeds_everything_second_run_skips_everything():
     assert (second["docs_unchanged"], second["chunks_written"], second["skip_rate"]) == (10, 0, 1.0)
     assert embedder.calls == [4, 4, 2]  # the model was not called again
     assert len(store.runs) == 2
+    # BM25 statistics: rebuilt after the run that wrote chunks, only checked after the other.
+    assert store.stats_refreshes == [True, False]
 
 
 def test_only_changed_documents_are_re_embedded_and_old_chunks_removed():

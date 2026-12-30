@@ -7,6 +7,7 @@ START       ?= 2025-01-06
 DAYS        ?= 3
 STREAM_DATE ?= $(START)
 RATE        ?= 5000
+MODE        ?= hybrid_rerank
 COMPOSE     := docker compose
 RPK         := $(COMPOSE) exec -T redpanda rpk
 DBT         := .venv/bin/dbt
@@ -21,7 +22,7 @@ BACKFILL_TO  = $(shell $(PY) -c "import datetime as t; print(t.date.fromisoforma
 DAY_LIST    := $(PY) -c "import datetime as t; s = t.date.fromisoformat('$(START)'); print(*(s + t.timedelta(i) for i in range($(DAYS))))"
 
 .DEFAULT_GOAL := help
-.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill vectors vectors-dry-run airflow-install airflow airflow-backfill airflow-check sqlfluff test lint fmt
+.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill vectors vectors-dry-run search airflow-install airflow airflow-backfill airflow-check sqlfluff test lint fmt
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -80,6 +81,9 @@ vectors: ## Embed new/changed documents into pgvector (needs `make up` and `make
 
 vectors-dry-run: ## Show which documents the vector sync would embed, change nothing
 	$(PY) -m rag.sync_vectors --dry-run
+
+search: ## Search the index: make search Q="your question" [MODE=all] [ARGS="--repo vllm-project/vllm"]
+	$(PY) -m rag.retriever "$(Q)" --mode $(MODE) $(ARGS)
 
 airflow-install: ## Install Airflow into its own venv (.venv-airflow)
 	python3 -m venv .venv-airflow

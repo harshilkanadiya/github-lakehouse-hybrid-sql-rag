@@ -71,6 +71,8 @@ class VectorStore(Protocol):
 
     def record_run(self, stats: Mapping[str, Any]) -> None: ...
 
+    def refresh_search_stats(self, force: bool = False) -> None: ...
+
 
 # --------------------------------------------------------------------------- planning
 
@@ -186,6 +188,8 @@ def sync(
             stats["chunks_written"],
         )
 
+    # BM25 needs corpus-wide word statistics; rebuild them whenever the chunks changed.
+    store.refresh_search_stats(force=bool(to_embed or plan.deleted))
     stats["finished_at"] = datetime.now(UTC)
     stats["seconds"] = round(time.perf_counter() - started, 2)
     store.record_run(stats)
@@ -234,7 +238,10 @@ class PgVectorStore:
             cur.execute(sql.SQL("create schema if not exists {}").format(schema))
             cur.execute(sql.SQL("set search_path to {}, public").format(schema))
             if recreate:
-                cur.execute("drop table if exists rag_chunks, vector_sync_state")
+                cur.execute(
+                    "drop table if exists rag_chunks, vector_sync_state, "
+                    "rag_term_stats, rag_corpus_stats"
+                )
             cur.execute(
                 sql.SQL(
                     """
@@ -296,6 +303,20 @@ class PgVectorStore:
                     chunks_written  integer not null,
                     skip_rate       numeric(5, 4) not null,
                     seconds         numeric(10, 2) not null
+                )
+                """
+            )
+            # Corpus statistics for BM25 keyword search (see refresh_search_stats).
+            cur.execute(
+                "create table if not exists rag_term_stats "
+                "(lexeme text primary key, doc_freq integer not null)"
+            )
+            cur.execute(
+                """
+                create table if not exists rag_corpus_stats (
+                    chunk_count  integer not null,
+                    avg_length   double precision not null,
+                    refreshed_at timestamptz not null
                 )
                 """
             )
@@ -395,6 +416,26 @@ class PgVectorStore:
                 f"insert into vector_sync_runs ({', '.join(columns)}) "
                 f"values ({', '.join(['%s'] * len(columns))})",
                 [stats[c] for c in columns],
+            )
+
+    def refresh_search_stats(self, force: bool = False) -> None:
+        """Rebuild the BM25 statistics: document frequency per word, chunk count, avg length.
+
+        Without force, only builds them when missing (e.g. an index made before Phase 5).
+        """
+        with self.conn.cursor() as cur:
+            cur.execute("select count(*) from rag_corpus_stats")
+            if not force and cur.fetchone()[0] > 0:
+                return
+        with self.conn.transaction(), self.conn.cursor() as cur:
+            cur.execute("truncate rag_term_stats, rag_corpus_stats")
+            cur.execute(
+                "insert into rag_term_stats (lexeme, doc_freq) "
+                "select word, ndoc from ts_stat('select content_tsv from rag_chunks')"
+            )
+            cur.execute(
+                "insert into rag_corpus_stats (chunk_count, avg_length, refreshed_at) "
+                "select count(*), coalesce(avg(token_count), 0), now() from rag_chunks"
             )
 
     def close(self) -> None:

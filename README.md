@@ -15,7 +15,7 @@ The full design is in [`oss_engineering_intelligence_platform_blueprint.md`](oss
 - [x] **Phase 2** PySpark Bronze to Silver: validation, de-duplication, broadcast join, partitioned Parquet, benchmarks
 - [x] **Phase 3** dbt + DuckDB: staging models, SCD2 issue snapshot, 4 Gold marts, 57 data tests, sqlfluff
 - [x] **Phase 4** Airflow DAG + incremental embedding sync into Postgres/pgvector (content-hash change detection)
-- [ ] Phase 5 Hybrid retrieval + reranker
+- [x] **Phase 5** Hybrid retrieval: pgvector HNSW + BM25 in Postgres, RRF fusion, cross-encoder reranker, metadata filters
 - [ ] Phase 6 LangGraph agent + SQL guardrail + FastAPI
 - [ ] Phase 7 Evaluation harness
 - [ ] Phase 8 CI/CD + polish
@@ -185,6 +185,64 @@ corpus; over 14 days most threads are untouched on any given day. The whole DAG 
 never exceed 400 (the model reads up to 512). 51 documents (6%, mostly pasted logs) hit the
 24-chunk cap.
 
+## Phase 5: hybrid retrieval
+
+```text
+question ─┬─► dense: bge-small query vector, pgvector HNSW (cosine) ── top 25 ─┐
+          └─► sparse: BM25 over the Postgres full-text index ────────── top 25 ─┴─► RRF (k=60)
+                                                                                    │ top 20
+                     top 5 (at most 2 chunks per issue) ◄── bge-reranker-base ◄─────┘
+```
+
+`rag/retriever.py` does it all in one call, with optional filters on repo, date range and
+document type applied inside both searches:
+
+```python
+from rag.retriever import Filters, HybridRetriever
+
+retriever = HybridRetriever.connect()
+result = retriever.search("scheduler stuck, tasks not queued", Filters(repos=["apache/airflow"]))
+for chunk in result.chunks:
+    print(chunk.score, chunk.title, chunk.url)
+```
+
+Design choices worth knowing:
+
+- **Real BM25, inside Postgres.** Postgres' own `ts_rank_cd` has no IDF: a word found in every
+  issue counts as much as a rare one. The retriever scores the full-text matches with BM25
+  (k1=1.2, b=0.75) using word statistics (`rag_term_stats`, `rag_corpus_stats`) that the vector
+  sync rebuilds whenever chunks change. Any question word may match (OR), so a long natural
+  question still finds candidates.
+- **RRF uses ranks, not scores**, so a cosine similarity and a BM25 score never have to be put on
+  the same scale.
+- **The reranker reads question and passage together.** It is far more accurate than comparing
+  two vectors but too slow to run on everything, so it only re-scores the 20 fused candidates.
+  Example: for "scheduler stuck, tasks not being queued" (Airflow only), the issue *Scheduler
+  stuck when "too old resource version" error is thrown* was #15 in BM25 and outside the dense
+  top 25; the reranker put it first.
+- **Filters stay correct.** Postgres picks an exact search when a filter is selective (one repo:
+  0.8 ms over its chunks) and the HNSW index otherwise (1.5 ms over all 5,347 chunks).
+  `hnsw.iterative_scan` keeps a filtered HNSW search from returning fewer than 25 rows on bigger
+  indexes.
+- **Four modes** (`dense`, `sparse`, `hybrid`, `hybrid_rerank`) so Phase 7 can measure what each
+  stage adds.
+
+**Latency** (warm, 10 questions, 5,347 chunks, 4-core CPU, no GPU):
+
+| Mode | p50 | p95 |
+| --- | --- | --- |
+| dense | 92 ms | 630 ms |
+| sparse (BM25) | 53 ms | 150 ms |
+| hybrid (RRF) | 73 ms | 166 ms |
+| hybrid + rerank | 3.8 s | 4.5 s |
+
+Almost all of the dense time is embedding the question; the database part is 1-2 ms. The
+reranker is the cost: ~3.7 s for 20 passages on CPU, much less on a GPU or Apple Silicon.
+Recall@5 and MRR per mode come in Phase 7, on 75 labelled questions.
+
+Seen while testing, to measure in Phase 7: pasted environment dumps (`pip list`,
+`collect_env.py` output) make some chunks look relevant to any GPU question.
+
 ## Quickstart
 
 Needs Docker, Python 3.11+, Java 17 or 21 (for Spark), `make` (Mac/Linux/WSL) and ~15 GB free
@@ -203,6 +261,7 @@ make benchmark START=2025-01-06 DAYS=1  # Spark: before/after numbers -> docs/sp
 make snapshot-backfill START=2025-01-06 DAYS=3   # dbt: SCD2 history, one day at a time
 make dbt                      # dbt: build all models and run all data tests
 make vectors                  # embed new/changed documents into pgvector (needs `make up`)
+make search Q="GPU out of memory when serving" MODE=all   # try the four retrieval modes
 make lint                     # ruff + sqlfluff
 ```
 
@@ -220,7 +279,8 @@ Backfill past days in order (in a second terminal):
 make airflow-backfill START=2025-01-06 DAYS=3
 ```
 
-The first `make vectors` downloads the embedding model (~130 MB) from Hugging Face.
+The first `make vectors` downloads the embedding model (~130 MB) and the first `make search`
+the reranker (~1.1 GB) from Hugging Face.
 
 `make dbt` needs the release notes from `make releases` (it reads `data/raw/release_notes/`).
 Open the warehouse with `.venv/bin/python -c "import duckdb; duckdb.connect('data/warehouse.duckdb')"`
