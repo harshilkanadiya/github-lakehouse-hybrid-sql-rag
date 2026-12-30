@@ -1,0 +1,19 @@
+# Only pyproject.toml, README.md and the Python packages the API needs go into the image.
+.git
+.github
+.venv
+.venv-airflow
+.airflow
+.env
+data
+docs
+eval
+tests
+dbt_project
+orchestration
+spark_jobs
+**/__pycache__
+**/*.py[cod]
+*.egg-info
+.pytest_cache
+.ruff_cache

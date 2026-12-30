@@ -1,5 +1,5 @@
 # Local data lake (raw, bronze, silver, warehouse) - never commit
-data/
+/data/
 
 # Python
 .venv/

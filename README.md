@@ -1,12 +1,78 @@
 # GitHub Lakehouse + Hybrid SQL/RAG Assistant
 
+[![CI](https://github.com/harshilkanadiya/github-lakehouse-hybrid-sql-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/harshilkanadiya/github-lakehouse-hybrid-sql-rag/actions/workflows/ci.yml)
+
 An end-to-end data lakehouse and AI assistant built on public GitHub activity
 ([GH Archive](https://www.gharchive.org/)) for 8 open-source repos: PyTorch, FastAPI, DuckDB,
 Kubernetes, vLLM, Airflow, dbt-core and LangGraph.
 
-The assistant will answer **number questions** with safe Text-to-SQL, **"why" questions** with
-hybrid RAG over issue threads and release notes, and **questions that need both**.
-The full design is in [`oss_engineering_intelligence_platform_blueprint.md`](oss_engineering_intelligence_platform_blueprint.md).
+The assistant answers **number questions** with safe Text-to-SQL, **"why" questions** with
+hybrid RAG over issue threads and release notes, and **questions that need both**, and refuses
+when the data can't answer. The full design is in
+[`oss_engineering_intelligence_platform_blueprint.md`](oss_engineering_intelligence_platform_blueprint.md).
+
+## Architecture
+
+**The data pipeline** (run daily by Airflow):
+
+```mermaid
+flowchart LR
+  GHA["GH Archive<br/>hourly JSON"] --> RAW[("raw<br/>.json.gz")]
+  RAW --> RP[["Redpanda<br/>+ Pydantic consumer"]]
+  RP -->|valid| BRZ[("Bronze<br/>Parquet")]
+  RP -.->|invalid| DLQ[["dead-letter<br/>queue"]]
+  RAW --> SPK["PySpark<br/>dedup · broadcast join"]
+  BRZ --> SPK
+  SPK --> SLV[("Silver<br/>Parquet")]
+  SLV --> DBT["dbt + DuckDB<br/>SCD2 · marts · 57 tests"]
+  REL["GitHub API<br/>release notes"] --> DBT
+  DBT --> WH[("warehouse<br/>.duckdb")]
+  WH --> SYNC["vector sync<br/>content-hash diff"]
+  SYNC --> PG[("Postgres<br/>pgvector + BM25")]
+```
+
+**The agent** (one `POST /ask`, traced in Arize Phoenix):
+
+```mermaid
+flowchart LR
+  Q(["question"]) --> API["FastAPI<br/>/ask"] --> R{"router<br/>(Gemini)"}
+  R -->|sql| S["write SQL"] --> G["sqlglot guardrail<br/>+ read-only DuckDB"]
+  G -->|error: retry ≤ 2| S
+  R -->|rag| H["hybrid search<br/>dense + BM25 · RRF · rerank"]
+  G -->|hybrid: repo + dates| H
+  G --> A["answer<br/>(Gemini)"]
+  H --> A
+  A --> V["verify every<br/>citation quote"] --> OUT(["answer + sources<br/>or 'I won't guess'"])
+```
+
+## Results at a glance
+
+All measured on real GH Archive data on a 4-core CPU with no GPU; details in each phase below.
+
+| Data engineering | Result |
+| --- | --- |
+| Volume | 5.2M events/day; 16.0M events over 3 days, 11,028 for the 8 repos |
+| Streaming | 1.03% corrupted events injected, **100% caught** in the dead-letter queue |
+| Spark join | **3.9x faster** with broadcast + AQE (2 shuffles to 0) |
+| Spark scan / storage | **17x faster** on Parquet than JSON, **10x smaller** (18.7 GB to 1.9 GB) |
+| dbt | 4 Gold marts, an SCD2 snapshot and **57 data tests** |
+| Incremental vector sync | **100% skipped** on a re-run, 65% on a new day; full daily DAG in 2 min 39 s |
+
+| Retrieval (20 labelled questions, paraphrased) | Recall@5 | MRR@5 |
+| --- | ---: | ---: |
+| Dense only (bge-small) | 0.800 | 0.742 |
+| Sparse only (BM25) | 0.650 | 0.617 |
+| **Hybrid (RRF)** | **0.900** | 0.746 |
+| Hybrid + reranker | 0.850 | **0.792** |
+
+| Agent (75-question golden set, Gemini) | Result |
+| --- | --- |
+| Routing / SQL execution accuracy | **100% / 100%** |
+| Document answers citing a correct issue | **100%**, citation precision 100% |
+| Hybrid answers grounded in the right repo | **93%** |
+| Unanswerable questions refused | **100%** |
+| Attacks blocked (DROP, DELETE in a CTE, file reads, ATTACH...) | **10 / 10**, warehouse unchanged |
+| Latency p50 / p95; tokens per question | 15.6 s / 33.0 s; 1,824 in + 240 out |
 
 ## Progress
 
@@ -18,7 +84,7 @@ The full design is in [`oss_engineering_intelligence_platform_blueprint.md`](oss
 - [x] **Phase 5** Hybrid retrieval: pgvector HNSW + BM25 in Postgres, RRF fusion, cross-encoder reranker, metadata filters
 - [x] **Phase 6** LangGraph agent: question router, guarded Text-to-SQL with retries, cited RAG answers, FastAPI, Phoenix tracing
 - [x] **Phase 7** Evaluation harness: 75-question golden set, retrieval ablation, calibrated abstention, end-to-end agent scores
-- [ ] Phase 8 CI/CD + polish
+- [x] **Phase 8** CI/CD + polish: GitHub Actions (lint, tests, dbt on fixtures, Docker), sanitized fixture lake, API image
 
 ## Phase 1: how data gets in
 
@@ -415,6 +481,52 @@ questions, ~20 min). The RAG labels expect the issue threads from 2025-01-06 to 
 (`make download START=2025-01-06 DAYS=4`); the SQL answers are recomputed from whatever you
 loaded.
 
+## Phase 8: CI/CD and the API image
+
+| File | What it does |
+| --- | --- |
+| `.github/workflows/ci.yml` | 4 parallel jobs on every push and pull request (below) |
+| `tests/fixtures/data/` | A small, sanitized lake: 914 real events (8 repos, 2 days, 10 event types) + synthetic release notes, 0.5 MB |
+| `tests/fixtures/make_fixtures.py` | Rebuilds the fixtures from your Silver data (`make fixtures`) |
+| `tests/test_warehouse_contract.py` | On a built warehouse: every table the agent may query has rows, and every gold query in the eval set runs through the guardrail |
+| `Dockerfile`, `.dockerignore` | The agent + API image: CPU-only PyTorch, only the serving dependencies, non-root, health check |
+
+| CI job | What it checks | Needs |
+| --- | --- | --- |
+| Lint | `ruff check`, `ruff format --check`, `sqlfluff lint` | nothing |
+| dbt | `dbt build` on a copy of the fixtures (seeds, models, SCD2 snapshot, 57 data tests), then the warehouse contract tests | dbt + sqlglot only, no Spark or PyTorch |
+| Unit tests | `pytest`, with a pgvector Postgres service (vector sync and retrieval SQL) and Java 17 (Spark) | CPU PyTorch; no model downloads, no LLM calls |
+| Docker | the API image builds (layers cached between runs) | |
+
+**How the fixtures stay coherent and safe.** Random rows would break the marts (a PR review
+without its PR, a closed issue that was never opened), so the script picks 12 issues and 12 PRs
+per repo and keeps *every* event about them, plus a few other events per day. Then it sanitizes:
+push events keep no commit data (author names, e-mails, messages), user objects keep only
+login and type, API URLs and bulky nested objects are dropped, e-mail addresses are replaced and
+long texts cut to 1,500 characters. Release notes are synthetic and say so.
+
+**Verified:** the dbt job's exact commands in a clean Python 3.11 venv: `dbt build` PASS=57 in
+4 s, contract tests 37 passed. The full suite: 189 passed with Postgres and Java (the 37
+contract tests skip without a warehouse). The workflow passes `actionlint`. The image builds in
+2.5 min (2.5 GB, PyTorch `+cpu`, no Spark or dbt inside, runs as a non-root user); its health
+check turns healthy, and against the real warehouse it answered "which repo merged the most PRs?"
+(vLLM, 67, matching the mart), answered a GPU-memory question citing vLLM #11760, and refused a
+`DROP TABLE` injection.
+
+Run the dbt job locally with `make ci-dbt`.
+
+**The API in Docker:**
+
+```bash
+make dbt                      # the image reads data/warehouse.duckdb (mounted read-only)
+make docker-api               # builds the image, starts it with Postgres + Phoenix
+curl -s localhost:8000/ask -H 'content-type: application/json' \
+  -d '{"question": "Which repo merged the most PRs?"}'
+```
+
+The models (~1.2 GB) download into a Docker volume on the first question; `LLM_API_KEY` and the
+other LLM settings come from `.env`.
+
 ## Quickstart
 
 Needs Docker, Python 3.11+, Java 17 or 21 (for Spark), `make` (Mac/Linux/WSL) and ~15 GB free
@@ -440,6 +552,8 @@ make api                      # the API on http://localhost:8000 (try it at /doc
 make eval-retrieval           # Phase 7: search ablation + abstention threshold (no LLM)
 make eval-agent               # Phase 7: all 75 golden questions through the agent (~20 min)
 make lint                     # ruff + sqlfluff
+make ci-dbt                   # CI's dbt job: dbt build on the fixtures + contract tests
+make docker-api               # the API in Docker on http://localhost:8000
 ```
 
 Run the whole pipeline with Airflow (UI on <http://localhost:8081>; the admin password is printed

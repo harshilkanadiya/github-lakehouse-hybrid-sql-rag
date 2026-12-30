@@ -1,6 +1,7 @@
 # Profiles keep a 16 GB laptop happy: start only what the current step needs.
 #   pipeline -> Redpanda (Kafka), Redpanda Console, Postgres
-#   serving  -> Postgres + Arize Phoenix (traces of the agent; the API runs with `make api`)
+#   serving  -> Postgres + Arize Phoenix (traces of the agent; run the API with `make api`)
+#   api      -> the API in Docker (`make docker-api` starts it with the serving profile)
 name: oss-intel
 
 services:
@@ -68,7 +69,31 @@ services:
       # inside Docker even your laptop is "non-loopback". Don't expose port 6006 publicly.
       PHOENIX_ENABLE_AUTH: "false"
 
+  api:
+    build: .
+    image: oss-intel-api
+    profiles: ["api"]   # `make docker-api` starts it together with the serving profile
+    ports:
+      - "8000:8000"     # POST /ask, GET /health, GET /stats, docs at /docs
+    env_file:
+      - path: .env      # LLM_API_KEY and the other LLM_* settings
+        required: false
+    environment:
+      DATA_DIR: /data
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      PHOENIX_COLLECTOR_ENDPOINT: http://phoenix:6006/v1/traces
+    volumes:
+      - ./data:/data:ro           # warehouse.duckdb from `make dbt`, read-only
+      - hf-models:/models         # embedding + reranker models, downloaded once
+    depends_on:
+      postgres:
+        condition: service_healthy
+      phoenix:
+        condition: service_started
+
 volumes:
   redpanda-data:
   postgres-data:
   phoenix-data:
+  hf-models:

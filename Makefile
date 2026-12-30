@@ -22,15 +22,15 @@ BACKFILL_TO  = $(shell $(PY) -c "import datetime as t; print(t.date.fromisoforma
 DAY_LIST    := $(PY) -c "import datetime as t; s = t.date.fromisoformat('$(START)'); print(*(s + t.timedelta(i) for i in range($(DAYS))))"
 
 .DEFAULT_GOAL := help
-.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill vectors vectors-dry-run search ask api up-serving eval eval-retrieval eval-agent airflow-install airflow airflow-backfill airflow-check sqlfluff test lint fmt
+.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill vectors vectors-dry-run search ask api up-serving eval eval-retrieval eval-agent fixtures ci-dbt docker-api airflow-install airflow airflow-backfill airflow-check sqlfluff test lint fmt
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-install: ## Create .venv and install the project with dev tools
+install: ## Create .venv and install everything (pipeline + agent/API + dev tools)
 	python3 -m venv .venv
 	$(PY) -m pip install --upgrade pip
-	$(PY) -m pip install -e ".[dev]"
+	$(PY) -m pip install -e ".[all,dev]"
 
 up: ## Start Redpanda, Redpanda Console and Postgres
 	$(COMPOSE) --profile pipeline up -d --wait
@@ -101,6 +101,17 @@ eval-agent: ## Phase 7: all 75 golden questions through the agent (needs LLM_API
 	$(PY) -m eval.run_agent_eval $(ARGS)
 
 eval: eval-retrieval eval-agent ## Phase 7: run both evaluations
+
+fixtures: ## Rebuild the sanitized CI fixture lake from your Silver data (tests/fixtures/data)
+	$(PY) tests/fixtures/make_fixtures.py --source $${DATA_DIR:-data}
+
+ci-dbt: ## What CI's dbt job runs: dbt build on a copy of the fixtures + warehouse contract tests
+	@tmp=$$(mktemp -d) && cp -r tests/fixtures/data/. $$tmp/ && \
+	(cd dbt_project && DATA_DIR=$$tmp ../$(DBT) build --profiles-dir .) && \
+	WAREHOUSE_FOR_TESTS=$$tmp/warehouse.duckdb $(PY) -m pytest -q tests/test_warehouse_contract.py
+
+docker-api: ## Build and start the API in Docker (+ Postgres, Phoenix) on http://localhost:8000
+	$(COMPOSE) --profile serving --profile api up -d --build --wait
 
 airflow-install: ## Install Airflow into its own venv (.venv-airflow)
 	python3 -m venv .venv-airflow

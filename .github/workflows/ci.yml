@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  UV_SYSTEM_PYTHON: "1"   # uv pip installs into the setup-python interpreter
+
+jobs:
+  lint:
+    name: Lint (ruff + sqlfluff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: astral-sh/setup-uv@v6
+      - run: uv pip install "ruff>=0.6" "sqlfluff>=3,<4"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: sqlfluff lint dbt_project
+
+  dbt:
+    name: dbt build on fixtures + warehouse contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: astral-sh/setup-uv@v6
+      - name: Install dbt and the agent's SQL layer only (no Spark, no PyTorch)
+        run: >-
+          uv pip install "dbt-core>=1.10,<2" "dbt-duckdb>=1.10,<2" "sqlglot>=27"
+          "pydantic>=2.7,<3" "httpx>=0.27,<1" "pytest>=8"
+      - name: Copy the fixture lake (914 sanitized events, 8 repos, 2 days)
+        run: cp -r tests/fixtures/data "$RUNNER_TEMP/data"
+      - name: dbt build (seeds, staging, marts, SCD2 snapshot, 57 data tests)
+        working-directory: dbt_project
+        env:
+          DATA_DIR: ${{ runner.temp }}/data
+        run: dbt build --profiles-dir .
+      - name: The agent's tables and every golden gold-SQL query work on the built warehouse
+        env:
+          WAREHOUSE_FOR_TESTS: ${{ runner.temp }}/data/warehouse.duckdb
+          PYTHONPATH: ${{ github.workspace }}
+        run: pytest -q tests/test_warehouse_contract.py
+
+  test:
+    name: Unit tests (pytest, with Postgres + Java)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: oss
+          POSTGRES_PASSWORD: oss
+          POSTGRES_DB: oss_intel
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U oss -d oss_intel"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-java@v5   # PySpark tests
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: Install CPU-only PyTorch (the default wheel bundles ~3 GB of CUDA)
+        run: uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install the project
+        run: uv pip install -e ".[all,dev]"
+      - name: pytest (no network models, no LLM calls)
+        env:
+          POSTGRES_HOST: localhost
+          HF_HUB_OFFLINE: "1"
+        run: pytest -q
+
+  docker:
+    name: API Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: oss-intel-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
