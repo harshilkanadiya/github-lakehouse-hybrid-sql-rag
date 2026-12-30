@@ -216,8 +216,52 @@ def test_normalize_repos_accepts_short_names():
     ]
 
 
-def test_filters_from_sql_ignores_results_about_many_repos():
+def test_filters_from_sql_follow_the_top_row():
     from agent.schemas import SQLResult
 
-    many = SQLResult(columns=["repo_name"], rows=[[r] for r in REPOS] + [["x/y"]], row_count=4)
-    assert filters_from_sql(many, REPOS + ["x/y"]).repos is None
+    result = SQLResult(
+        columns=["repo_name", "event_date", "bugs"],
+        rows=[
+            ["vllm-project/vllm", "2025-01-08", 10],
+            ["apache/airflow", "2025-01-01", 9],
+            ["vllm-project/vllm", "2025-01-07", 8],
+        ],
+        row_count=3,
+    )
+    filters = filters_from_sql(result, REPOS)
+    assert filters.repos == ["vllm-project/vllm"]  # the answer, not every repo in the result
+    assert (filters.date_from, filters.date_to) == (date(2025, 1, 4), date(2025, 1, 15))
+
+
+def test_hybrid_keeps_low_scoring_passages_from_the_repo_sql_found(executor):
+    # "What were those bug reports about?" has no topic, so reranker scores are low; the
+    # passages are still the right evidence because SQL picked the repo and the days.
+    llm = ScriptedLLM(
+        RouteDecision=[route("hybrid", query="bug reports")],
+        GeneratedSQL=[GeneratedSQL(sql=TOP_BUG_SQL)],
+        SynthesizedAnswer=[
+            SynthesizedAnswer(
+                answer="A crash [1].",
+                citations=[CitedClaim(source=1, quote="crash on startup")],
+                abstained=False,
+            )
+        ],
+    )
+    agent = make_agent(llm, executor, [chunk(1, "issue:a", "crash on startup", score=0.02)])
+    response = agent.ask("Which repo had the most bugs and what were they?")
+    assert not response.low_confidence and len(response.citations) == 1
+
+
+def test_empty_sql_result_means_no_data_not_zero(executor):
+    llm = ScriptedLLM(
+        RouteDecision=[route("sql")],
+        GeneratedSQL=[
+            GeneratedSQL(
+                sql="SELECT sum(bugs_opened) FROM mart_repo_daily_health "
+                "WHERE repo_name = 'tensorflow/tensorflow'"
+            )
+        ],
+    )
+    response = make_agent(llm, executor).ask("How many bugs did tensorflow open?")
+    assert response.abstained and "no rows" in response.answer
+    assert "2025-01-06" in response.answer and response.usage.llm_calls == 2  # no synthesis

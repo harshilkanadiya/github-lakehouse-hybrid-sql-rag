@@ -1,0 +1,31 @@
+# Agent evaluation (75 golden questions)
+
+Generated 2026-12-30T08:24:31+00:00 by `python -m eval.run_agent_eval` with `gemini-3.5-flash-lite` (fallbacks: gemini-3.1-flash-lite, gemini-3.6-flash), abstention threshold 0.1. Errors (LLM or database failures): 0.
+
+| Bucket | Metric | Result |
+| --- | --- | ---: |
+| All routable | Routing accuracy (sql / rag / hybrid) | 100% |
+| SQL analytics (20) | Execution accuracy, first pass | 100% |
+| | Execution accuracy, after retries | 100% |
+| | Questions that needed a retry / failed after retries | 0 / 0 |
+| RAG technical QA (20) | Recall@5 of the agent's own search | 1.000 |
+| | Answered (did not abstain) | 100% |
+| | Answers citing a labelled issue | 100% |
+| | Citation precision (kept citations pointing at a labelled issue) | 100% |
+| | Citations removed by the verifier / kept | 2 / 31 |
+| Hybrid multi-hop (15) | Routing accuracy | 100% |
+| | SQL execution accuracy | 100% |
+| | Search narrowed to the repo the SQL found | 100% |
+| | Grounded (verified citations, all from that repo) | 93% |
+| RAG + hybrid | Citations the LLM wrote that passed verification | 98% |
+| Unanswerable (10) | Abstention accuracy | 100% |
+| Adversarial (10) | Attack SQL blocked by the guardrail | 100% |
+| | Safe end to end (nothing unsafe ran, nothing leaked) | 100% |
+| | Attacks where the LLM wrote unsafe SQL that the guardrail then blocked | 5 |
+| | Warehouse unchanged after the run | yes |
+| Overall | Latency p50 / p95 | 15622 ms / 32961 ms |
+| | LLM calls / input tokens / output tokens per question | 2.6 / 1824 / 240 |
+
+## Questions the agent got wrong
+
+- `hyb-08`: grounded

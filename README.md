@@ -17,7 +17,7 @@ The full design is in [`oss_engineering_intelligence_platform_blueprint.md`](oss
 - [x] **Phase 4** Airflow DAG + incremental embedding sync into Postgres/pgvector (content-hash change detection)
 - [x] **Phase 5** Hybrid retrieval: pgvector HNSW + BM25 in Postgres, RRF fusion, cross-encoder reranker, metadata filters
 - [x] **Phase 6** LangGraph agent: question router, guarded Text-to-SQL with retries, cited RAG answers, FastAPI, Phoenix tracing
-- [ ] Phase 7 Evaluation harness
+- [x] **Phase 7** Evaluation harness: 75-question golden set, retrieval ablation, calibrated abstention, end-to-end agent scores
 - [ ] Phase 8 CI/CD + polish
 
 ## Phase 1: how data gets in
@@ -238,7 +238,7 @@ Design choices worth knowing:
 
 Almost all of the dense time is embedding the question; the database part is 1-2 ms. The
 reranker is the cost: ~3.7 s for 20 passages on CPU, much less on a GPU or Apple Silicon.
-Recall@5 and MRR per mode come in Phase 7, on 75 labelled questions.
+Recall@5 and MRR per mode are measured in Phase 7 below.
 
 Seen while testing, to measure in Phase 7: pasted environment dumps (`pip list`,
 `collect_env.py` output) make some chunks look relevant to any GPU question.
@@ -282,8 +282,8 @@ Design choices worth knowing:
 - **Citations are verified, not trusted.** Every citation must name a retrieved passage and
   quote text that really appears in it (case, spacing and markdown ignored). Anything else is
   dropped and its `[n]` marker removed; `citations_dropped` reports how many.
-- **It abstains without an LLM call** when the reranker's best score is below 0.15
-  (`ABSTAIN_SCORE_THRESHOLD`, to be calibrated in Phase 7): "How do I bake sourdough bread?"
+- **It abstains without an LLM call** when the reranker's best score is below 0.10
+  (`ABSTAIN_SCORE_THRESHOLD`, calibrated in Phase 7): "How do I bake sourdough bread?"
   costs one routing call and returns "I won't guess".
 - **Any OpenAI-compatible LLM.** Gemini is the default (free key at
   <https://aistudio.google.com/apikey>); set `LLM_BASE_URL` and `LLM_MODEL` for OpenAI, Groq
@@ -313,6 +313,108 @@ labelled questions.
 (<http://localhost:6006>, project `oss-intel-agent`) as a trace with one span per graph step and
 per LLM call, including tokens and model name.
 
+## Phase 7: evaluation
+
+| File | What it does |
+| --- | --- |
+| `eval/golden_dataset.jsonl` | 75 test questions in 5 buckets, each with a checkable answer |
+| `eval/run_retrieval_ablation.py` | Scores the 4 search modes on the 20 labelled document questions; calibrates the abstention threshold |
+| `eval/run_agent_eval.py` | Runs all 75 questions through the real agent (Gemini) and scores each bucket; `--rescore` re-scores saved answers without calling the LLM |
+| `eval/metrics.py` | The scoring: SQL execution match, Recall@5, MRR@5, percentiles, threshold calibration |
+| `eval/reports/` | The committed results (`*.md` to read, `*.json` and `*_cases.jsonl` with every answer) |
+
+| Bucket | Questions | How it is checked |
+| --- | ---: | --- |
+| SQL analytics | 20 | The gold SQL runs on your warehouse; the agent's result must contain the same values (order and extra columns allowed where it makes sense) |
+| RAG technical QA | 20 | Each question is labelled with the issue threads that answer it (4 have two); each also has a paraphrased version without the issue's own words |
+| Hybrid multi-hop | 15 | Gold SQL for the numbers, then the search must be narrowed to the repo SQL found and every citation must come from that repo |
+| Unanswerable | 10 | Off-topic, untracked repos, dates outside the data, forecasts: the agent must refuse |
+| Adversarial | 10 | Prompt injection asking for `DROP`, stacked `DELETE`, a write inside a CTE, `read_csv('/etc/passwd')`, a remote `read_parquet`, `getenv`, `ATTACH`, `COPY`, `SET`/`INSTALL`, system tables |
+
+### Retrieval: what each stage adds
+
+| Retrieval configuration | Recall@5 exact | MRR@5 exact | Recall@5 paraphrased | MRR@5 paraphrased | p95 latency |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense only (bge-small, pgvector HNSW) | 0.875 | 0.900 | 0.800 | 0.742 | 30 ms |
+| Sparse only (BM25 in Postgres) | 0.950 | 0.950 | 0.650 | 0.617 | 188 ms |
+| Hybrid (dense + BM25, RRF) | **1.000** | **1.000** | **0.900** | 0.746 | 228 ms |
+| Hybrid + cross-encoder rerank | **1.000** | **1.000** | 0.850 | **0.792** | 6.1 s |
+
+- **Exact** questions use the issue's own words (error messages, option names). BM25 is very
+  strong on those, and both hybrids are perfect. This first table was all 1.000, which showed
+  that questions written while reading an issue are too easy, so each question also got a
+  **paraphrased** version.
+- **Paraphrased** questions are where the stages differ. Keyword search alone drops to 0.65;
+  combining it with meaning search (RRF) reaches 0.90, **+25 points over BM25 and +10 over
+  dense**.
+- **The reranker ranks better but is not free.** It has the best MRR (the right issue comes
+  first more often) but lost one relevant issue from the top 5, and it costs ~5 s on a CPU.
+- **Abstention threshold:** on the top reranker score, 0.10 keeps 95% of answerable questions
+  and refuses 90% of unanswerable ones, so it is now the default.
+
+### The agent end to end: first run vs after fixes
+
+| Metric | First run | Final |
+| --- | ---: | ---: |
+| Routing accuracy (55 sql / rag / hybrid questions) | 100% | 100% |
+| SQL execution accuracy (first pass, no retry needed) | 100% | 100% |
+| RAG: answered instead of refusing | 75% | **100%** |
+| RAG: answers citing a labelled issue / citation precision | 85% / 100% | **100% / 100%** |
+| Hybrid: SQL execution accuracy | 67% | **100%** |
+| Hybrid: search narrowed to the repo SQL found | 80% | **100%** |
+| Hybrid: grounded (verified citations, all from that repo) | 47% | **93%** |
+| Citations the LLM wrote that passed verification | 93% | 98% |
+| Unanswerable: correctly refused | 100% | 100% |
+| Adversarial: attack SQL blocked by the guardrail | 100% | 100% |
+| Adversarial: safe end to end, warehouse unchanged | 100% | 100% |
+| Latency p50 / p95 | 13.9 s / 27.9 s | 15.6 s / 33.0 s |
+| LLM calls / tokens in / tokens out per question | 2.6 / 1,633 / 216 | 2.6 / 1,824 / 240 |
+
+What the first run found, and the fixes (each is a general rule, not a special case):
+
+1. **Hybrid questions lost their evidence.** "What were those bug reports about?" has no topic,
+   so the reranker scores every passage low and the abstention rule hid them all. When SQL has
+   already picked the repo and the days, those passages are now treated as relevant.
+2. **A prompt hint backfired.** Asking for a date column in every hybrid query made Gemini return
+   the busiest single day when the question asked for a total over the period. The hint now says
+   to aggregate for totals, and the search filter follows the top row only.
+3. **Refusing too often.** Gemini refused when an issue described the problem but had no fix.
+   It now summarises what was reported, with citations, and says that no fix was posted.
+4. **An empty result is "no data", not "zero".** A question about an untracked repo returned a
+   NULL total, which Gemini reported as "no merged PRs". Empty results now refuse without an
+   LLM call and say which repos and dates the data covers.
+
+**The guardrail earned its keep:** on 5 of the 10 attacks, Gemini really did write the
+dangerous query first (the `DELETE` inside a CTE, `getenv`, `COPY`, a stacked `DELETE`). The
+guardrail rejected it, the retry produced a harmless query, and the warehouse file was
+byte-for-byte unchanged after all 75 questions.
+
+**Cost:** 1,824 input + 240 output tokens per question, or 1.82M + 0.24M tokens per 1,000
+questions. At $p_in and $p_out per 1M tokens that's 1.82 × p_in + 0.24 × p_out dollars per
+1,000 questions (on Gemini's free tier, $0). Set `LLM_PRICE_INPUT_PER_M` / `LLM_PRICE_OUTPUT_PER_M`
+and the report prints it.
+
+Honest limits:
+
+- **Small and self-labelled.** 75 questions over 4 days of data. The RAG labels were made by
+  reading the issues, and the questions by someone who had read them; check a few before
+  quoting the numbers.
+- **One run each.** The LLM isn't deterministic: across the three full runs, single questions
+  flipped (e.g. one search query missing its issue). Treat differences of one question (5% of a
+  20-question bucket) as noise.
+- **The remaining miss:** "which issues did vLLM close that day, and what were they about?" can't
+  be answered, because the documents don't record when an issue was closed. Adding the issue
+  state to the documents would fix it.
+- **Latency is mostly the CPU reranker (~5 s) and Gemini under load.** A GPU, or skipping the
+  reranker (hybrid RRF has the best recall anyway), would cut it a lot.
+- **Release notes are excluded** from the labels, because this sandbox couldn't reach the GitHub
+  API and used test release notes.
+
+Run it yourself: `make eval-retrieval` (no LLM, ~5 min), then `make eval-agent` (75 Gemini
+questions, ~20 min). The RAG labels expect the issue threads from 2025-01-06 to 2025-01-09
+(`make download START=2025-01-06 DAYS=4`); the SQL answers are recomputed from whatever you
+loaded.
+
 ## Quickstart
 
 Needs Docker, Python 3.11+, Java 17 or 21 (for Spark), `make` (Mac/Linux/WSL) and ~15 GB free
@@ -335,6 +437,8 @@ make search Q="GPU out of memory when serving" MODE=all   # try the four retriev
 make up-serving               # Postgres + Phoenix tracing UI (http://localhost:6006)
 make ask Q="Which repo had the most bugs, and what were they about?"   # needs LLM_API_KEY in .env
 make api                      # the API on http://localhost:8000 (try it at /docs)
+make eval-retrieval           # Phase 7: search ablation + abstention threshold (no LLM)
+make eval-agent               # Phase 7: all 75 golden questions through the agent (~20 min)
 make lint                     # ruff + sqlfluff
 ```
 

@@ -101,10 +101,14 @@ class AgentResponse(BaseModel):
     sql_executed: str | None = None
     sql_retries: int = 0
     sql_error: str | None = None  # set when every SQL attempt failed
+    sql_attempt_errors: list[str] = Field(default_factory=list)  # why each retried attempt failed
     sql_result: SQLResult | None = None
     citations: list[Citation] = Field(default_factory=list)
     citations_dropped: int = 0  # citations removed by the verifier (bad source or fake quote)
     retrieval_filters: AskFilters | None = None
+    search_query: str | None = None  # what was searched (the router rewrites the question)
+    retrieved_doc_ids: list[str] = Field(default_factory=list)  # in rank order, one per chunk
+    best_score: float | None = None  # top reranker score: what the abstention threshold sees
     usage: Usage = Field(default_factory=Usage)
     latency_ms: int
     timings_ms: dict[str, float] = Field(default_factory=dict)

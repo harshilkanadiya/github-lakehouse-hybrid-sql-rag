@@ -22,7 +22,7 @@ BACKFILL_TO  = $(shell $(PY) -c "import datetime as t; print(t.date.fromisoforma
 DAY_LIST    := $(PY) -c "import datetime as t; s = t.date.fromisoformat('$(START)'); print(*(s + t.timedelta(i) for i in range($(DAYS))))"
 
 .DEFAULT_GOAL := help
-.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill vectors vectors-dry-run search ask api up-serving airflow-install airflow airflow-backfill airflow-check sqlfluff test lint fmt
+.PHONY: help install up down topics download releases ingest produce consume stream silver benchmark dbt snapshot-backfill vectors vectors-dry-run search ask api up-serving eval eval-retrieval eval-agent airflow-install airflow airflow-backfill airflow-check sqlfluff test lint fmt
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -93,6 +93,14 @@ ask: ## Ask the agent: make ask Q="which repo merges PRs fastest?" [ARGS=--json]
 
 api: ## Run the API on http://localhost:8000 (docs at /docs); needs `make up-serving`
 	$(PY) -m uvicorn api.main:app --port 8000
+
+eval-retrieval: ## Phase 7: retrieval ablation (4 modes x 20 labelled questions) -> eval/reports/
+	$(PY) -m eval.run_retrieval_ablation
+
+eval-agent: ## Phase 7: all 75 golden questions through the agent (needs LLM_API_KEY) -> eval/reports/
+	$(PY) -m eval.run_agent_eval $(ARGS)
+
+eval: eval-retrieval eval-agent ## Phase 7: run both evaluations
 
 airflow-install: ## Install Airflow into its own venv (.venv-airflow)
 	python3 -m venv .venv-airflow

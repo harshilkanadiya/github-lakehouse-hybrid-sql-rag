@@ -37,7 +37,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["ingestion*", "spark_jobs*", "rag*", "agent*", "api*"]
+include = ["ingestion*", "spark_jobs*", "rag*", "agent*", "api*", "eval*"]
 
 [tool.ruff]
 line-length = 100

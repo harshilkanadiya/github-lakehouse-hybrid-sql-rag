@@ -89,26 +89,31 @@ def normalize_repos(names: list[str], known: list[str]) -> list[str]:
 
 
 def filters_from_sql(result: SQLResult, known_repos: list[str]) -> AskFilters:
-    """For hybrid questions: narrow the document search to the repos and dates SQL found.
+    """For hybrid questions: narrow the document search to the repo and dates SQL found.
 
-    Repos: values of a repo_name column (only if 1-3 distinct, otherwise the result is not
-    about specific repos). Dates: the span of date columns, widened by 3 days before (issues
-    are often opened just before a spike) and 7 after (a weekly row covers 7 days).
+    The hybrid SQL prompt asks for the most relevant row first, so the repo comes from the top
+    row's repo_name. Dates: the span of date values in that repo's rows (first 10), widened by 3
+    days before (issues are often opened just before a spike) and 7 after (a weekly row covers
+    7 days).
     """
+    rows = result.rows[:10]
+    columns = result.columns
     repos: list[str] = []
+    if "repo_name" in columns and rows:
+        i = columns.index("repo_name")
+        if rows[0][i] in known_repos:
+            repos = [rows[0][i]]
+            rows = [row for row in rows if row[i] == repos[0]]
     dates: list[date] = []
-    for i, column in enumerate(result.columns):
-        values = [row[i] for row in result.rows if row[i] is not None]
-        if column == "repo_name":
-            repos = sorted({v for v in values if v in known_repos})
-        for value in values:
-            if isinstance(value, str) and len(value) >= 10:
+    for row in rows:
+        for value in row:
+            if isinstance(value, str) and len(value) >= 10 and value[4:5] == "-":
                 try:
                     dates.append(date.fromisoformat(value[:10]))
                 except ValueError:
                     pass
     return AskFilters(
-        repos=repos if 0 < len(repos) <= 3 else None,
+        repos=repos or None,
         date_from=min(dates) - timedelta(days=3) if dates else None,
         date_to=max(dates) + timedelta(days=7) if dates else None,
     )

@@ -67,16 +67,21 @@ Round decimals to 2 places. Return the columns a reader needs (always include re
 comparing repos). If the question is about a period, filter on the date column.{hybrid_hint}"""
 
 HYBRID_HINT = """
-This query will also be used to find related discussions: include repo_name and the relevant
-date column (event_date or week_start) in the output, ordered by the most relevant rows first."""
+This query will also be used to find related discussions, so put the row that answers the
+question first and include repo_name. Answer exactly what is asked: for a total over the period,
+aggregate per repo (one row per repo, no date column); add event_date or week_start only when
+the question is about a specific day or week."""
 
 SYNTH_PROMPT = """You answer questions about open-source GitHub repositories for engineers.
 Use ONLY the SQL result and the numbered passages below; never add outside knowledge.
 - Put [n] after each statement that comes from passage n, and add a citation with the passage
   number and a short quote copied exactly from that passage (5-25 words).
 - Numbers from the SQL result need no citation; state them precisely.
-- If the SQL result and passages do not answer the question, set abstained to true and say
-  briefly what is missing instead of guessing.
+- If the passages describe the problem but contain no cause or fix, still answer: summarise
+  what was reported, with citations, and say plainly that the discussion has no cause or fix.
+- Set abstained to true when the question itself is not answered, even if you mention related
+  facts (for example a forecast, or a period the data does not cover), and when the SQL result
+  and passages have nothing relevant; then say briefly what is missing instead of guessing.
 - Be concise: at most 6 sentences or a short list."""
 
 ABSTAIN_NO_EVIDENCE = (
@@ -144,6 +149,7 @@ class AgentState(TypedDict, total=False):
     sql: str
     sql_attempts: int
     sql_error: str | None
+    sql_attempt_errors: list[str]
     sql_executed: str | None
     sql_result: SQLResult | None
     retrieval_filters: AskFilters | None
@@ -228,6 +234,10 @@ class Agent:
             return {
                 "sql_attempts": attempts,
                 "sql_error": f"{type(exc).__name__}: {exc}",
+                "sql_attempt_errors": [
+                    *(state.get("sql_attempt_errors") or []),
+                    f"{type(exc).__name__}: {exc}",
+                ],
                 "timings_ms": self._timed(state, "execute_sql", started),
             }
         return {
@@ -272,7 +282,10 @@ class Agent:
         return {
             "chunks": result.chunks,
             "best_score": best,
-            "low_confidence": best is None or best < ABSTAIN_SCORE_THRESHOLD,
+            # A hybrid search already narrowed to the repo SQL found is relevant by
+            # construction ("what were those issues about?" has no topic to score against).
+            "low_confidence": best is None
+            or (not derived.repos and best < ABSTAIN_SCORE_THRESHOLD),
             "retrieval_filters": applied,
             "timings_ms": self._timed(state, "retrieve", started),
         }
@@ -285,6 +298,15 @@ class Agent:
             return {
                 "answer": "I could not build a working query for this question "
                 f"({state.get('sql_error')}).",
+                "abstained": True,
+                "synthesized": None,
+                "timings_ms": self._timed(state, "synthesize", started),
+            }
+        if route == "sql" and _is_empty(sql_result):
+            facts = self.facts
+            return {  # an empty result is "no data", not "zero": don't let the LLM spin it
+                "answer": "The data has no rows for this question. It covers "
+                f"{', '.join(facts.repos)} from {facts.first_day} to {facts.last_day}.",
                 "abstained": True,
                 "synthesized": None,
                 "timings_ms": self._timed(state, "synthesize", started),
@@ -385,6 +407,7 @@ class Agent:
             low_confidence=bool(state.get("low_confidence")) and state["route"] != "sql",
             sql_executed=state.get("sql_executed"),
             sql_retries=max(attempts - 1, 0),
+            sql_attempt_errors=state.get("sql_attempt_errors") or [],
             sql_error=state.get("sql_error")
             if state.get("sql_result") is None and attempts
             else None,
@@ -392,10 +415,18 @@ class Agent:
             citations=state.get("citations", []),
             citations_dropped=state.get("citations_dropped", 0),
             retrieval_filters=state.get("retrieval_filters"),
+            search_query=state.get("search_query") if "chunks" in state else None,
+            retrieved_doc_ids=[c.doc_id for c in state.get("chunks") or []],
+            best_score=state.get("best_score"),
             usage=usage,
             latency_ms=round((time.perf_counter() - started) * 1000),
             timings_ms=state.get("timings_ms", {}),
         )
+
+
+def _is_empty(result: SQLResult | None) -> bool:
+    """No rows, or only rows of NULLs (e.g. SUM over nothing)."""
+    return result is not None and all(v is None for row in result.rows for v in row)
 
 
 def _count_llm_calls(state: AgentState) -> int:

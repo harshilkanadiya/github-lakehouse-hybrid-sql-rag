@@ -42,8 +42,9 @@ SQL_MAX_RETRIES = 2  # extra attempts after a failed query, with the error fed b
 # --- RAG ---
 RAG_TOP_K = 5
 # Below this best reranker score the evidence is too weak to answer from: abstain instead.
-# A starting point from manual checks; Phase 7 calibrates it on the labelled questions.
-ABSTAIN_SCORE_THRESHOLD = float(os.getenv("ABSTAIN_SCORE_THRESHOLD", "0.15"))
+# Calibrated in Phase 7 (eval/reports/retrieval_ablation.md): keeps 95% of answerable questions
+# and refuses 90% of unanswerable ones.
+ABSTAIN_SCORE_THRESHOLD = float(os.getenv("ABSTAIN_SCORE_THRESHOLD", "0.10"))
 
 # --- Tracing (Arize Phoenix) ---
 # Where traces go, e.g. http://localhost:6006/v1/traces (empty = tracing off).

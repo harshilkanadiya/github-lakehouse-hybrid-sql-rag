@@ -1,0 +1,3170 @@
+{
+  "generated_at": "2026-12-30T07:21:32+00:00",
+  "questions": 20,
+  "top_k": 5,
+  "summary": {
+    "exact": {
+      "dense": {
+        "recall_at_5": 0.875,
+        "mrr_at_5": 0.9,
+        "hit_rate_at_5": 0.9,
+        "latency_p50_ms": 18.984266999950705,
+        "latency_p95_ms": 22.499588000073345
+      },
+      "sparse": {
+        "recall_at_5": 0.95,
+        "mrr_at_5": 0.95,
+        "hit_rate_at_5": 0.95,
+        "latency_p50_ms": 149.72909799996614,
+        "latency_p95_ms": 224.6374599999399
+      },
+      "hybrid": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "hit_rate_at_5": 1.0,
+        "latency_p50_ms": 172.34425999993164,
+        "latency_p95_ms": 265.8392260000255
+      },
+      "hybrid_rerank": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "hit_rate_at_5": 1.0,
+        "latency_p50_ms": 4635.829725000008,
+        "latency_p95_ms": 5410.397357999955
+      }
+    },
+    "paraphrased": {
+      "dense": {
+        "recall_at_5": 0.8,
+        "mrr_at_5": 0.7416666666666666,
+        "hit_rate_at_5": 0.85,
+        "latency_p50_ms": 24.713324999993347,
+        "latency_p95_ms": 29.553243999998813
+      },
+      "sparse": {
+        "recall_at_5": 0.65,
+        "mrr_at_5": 0.6166666666666667,
+        "hit_rate_at_5": 0.7,
+        "latency_p50_ms": 141.25422300003265,
+        "latency_p95_ms": 188.01661400004832
+      },
+      "hybrid": {
+        "recall_at_5": 0.9,
+        "mrr_at_5": 0.7458333333333333,
+        "hit_rate_at_5": 1.0,
+        "latency_p50_ms": 170.78821200004768,
+        "latency_p95_ms": 228.16952300001958
+      },
+      "hybrid_rerank": {
+        "recall_at_5": 0.85,
+        "mrr_at_5": 0.7916666666666666,
+        "hit_rate_at_5": 0.9,
+        "latency_p50_ms": 4696.258523000097,
+        "latency_p95_ms": 6122.707340000034
+      }
+    }
+  },
+  "abstention_calibration": {
+    "threshold": 0.1014,
+    "balanced_accuracy": 0.925,
+    "answerable_kept": 0.95,
+    "unanswerable_refused": 0.9,
+    "answerable_scores": [
+      0.0158,
+      0.0646,
+      0.1161,
+      0.122,
+      0.1486,
+      0.2307,
+      0.2396,
+      0.3068,
+      0.4311,
+      0.5649,
+      0.572,
+      0.5902,
+      0.826,
+      0.832,
+      0.946,
+      0.9533,
+      0.9696,
+      0.9744,
+      0.9805,
+      0.984,
+      0.9866,
+      0.9878,
+      0.992,
+      0.9926,
+      0.9938,
+      0.9967,
+      0.998,
+      0.9984,
+      0.9985,
+      0.9987,
+      0.9988,
+      0.9992,
+      0.9992,
+      0.9992,
+      0.9993,
+      0.9993,
+      0.9993,
+      0.9997,
+      0.9999,
+      0.9999
+    ],
+    "unanswerable_scores": [
+      0.0,
+      0.0003,
+      0.0048,
+      0.0071,
+      0.0117,
+      0.0147,
+      0.0291,
+      0.0546,
+      0.0866,
+      0.5925
+    ]
+  },
+  "cases": [
+    {
+      "id": "rag-01",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 38.2,
+      "retrieved": [
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#45427"
+      ],
+      "relevant": [
+        "issue:apache/airflow#43644"
+      ],
+      "best_score": 0.913303
+    },
+    {
+      "id": "rag-02",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 21.8,
+      "retrieved": [
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#45516"
+      ],
+      "relevant": [
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#42136"
+      ],
+      "best_score": 0.930495
+    },
+    {
+      "id": "rag-03",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 19.1,
+      "retrieved": [
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#32928",
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#36090"
+      ],
+      "relevant": [
+        "issue:apache/airflow#44738"
+      ],
+      "best_score": 0.875046
+    },
+    {
+      "id": "rag-04",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 20.4,
+      "retrieved": [
+        "issue:vllm-project/vllm#11484",
+        "issue:vllm-project/vllm#11484",
+        "issue:vllm-project/vllm#8226",
+        "issue:vllm-project/vllm#8226",
+        "issue:vllm-project/vllm#5898"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11165"
+      ],
+      "best_score": 0.703116
+    },
+    {
+      "id": "rag-05",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 20.3,
+      "retrieved": [
+        "issue:vllm-project/vllm#11281",
+        "issue:vllm-project/vllm#11281",
+        "issue:vllm-project/vllm#11756",
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#9142"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10185"
+      ],
+      "best_score": 0.684881
+    },
+    {
+      "id": "rag-06",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 19.7,
+      "retrieved": [
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#15595",
+        "issue:duckdb/duckdb#11261",
+        "issue:duckdb/duckdb#11261"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15542"
+      ],
+      "best_score": 0.885328
+    },
+    {
+      "id": "rag-07",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 17.9,
+      "retrieved": [
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#12624",
+        "issue:duckdb/duckdb#15597",
+        "issue:duckdb/duckdb#15596"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#12494"
+      ],
+      "best_score": 0.938296
+    },
+    {
+      "id": "rag-08",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 18.9,
+      "retrieved": [
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#9379"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15601"
+      ],
+      "best_score": 0.899768
+    },
+    {
+      "id": "rag-09",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 18.7,
+      "retrieved": [
+        "issue:fastapi/fastapi#13175",
+        "issue:fastapi/fastapi#13175",
+        "issue:kubernetes/kubernetes#122668",
+        "issue:kubernetes/kubernetes#122668",
+        "issue:kubernetes/kubernetes#129499"
+      ],
+      "relevant": [
+        "issue:fastapi/fastapi#13175"
+      ],
+      "best_score": 0.891495
+    },
+    {
+      "id": "rag-10",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 20.8,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2870"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2942"
+      ],
+      "best_score": 0.905989
+    },
+    {
+      "id": "rag-11",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 22.5,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2962",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2907"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2909"
+      ],
+      "best_score": 0.904925
+    },
+    {
+      "id": "rag-12",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 18.0,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129362",
+        "issue:kubernetes/kubernetes#129362",
+        "issue:kubernetes/kubernetes#128493"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129402"
+      ],
+      "best_score": 0.902798
+    },
+    {
+      "id": "rag-13",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 18.8,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#129531",
+        "issue:kubernetes/kubernetes#119187",
+        "issue:kubernetes/kubernetes#129385"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129479"
+      ],
+      "best_score": 0.938072
+    },
+    {
+      "id": "rag-14",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 18.0,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129261",
+        "issue:kubernetes/kubernetes#129261",
+        "issue:kubernetes/kubernetes#128284",
+        "issue:kubernetes/kubernetes#129130",
+        "issue:kubernetes/kubernetes#129130"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129261"
+      ],
+      "best_score": 0.888983
+    },
+    {
+      "id": "rag-15",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 20.5,
+      "retrieved": [
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#144279"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144384"
+      ],
+      "best_score": 0.895747
+    },
+    {
+      "id": "rag-16",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 19.0,
+      "retrieved": [
+        "issue:pytorch/pytorch#144397",
+        "issue:pytorch/pytorch#144397",
+        "issue:pytorch/pytorch#144289",
+        "issue:pytorch/pytorch#141799",
+        "issue:pytorch/pytorch#130927"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144397"
+      ],
+      "best_score": 0.839714
+    },
+    {
+      "id": "rag-17",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 18.8,
+      "retrieved": [
+        "issue:pytorch/pytorch#105782",
+        "issue:pytorch/pytorch#105782",
+        "issue:pytorch/pytorch#144035",
+        "issue:pytorch/pytorch#144035",
+        "issue:pytorch/pytorch#144275"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#105782"
+      ],
+      "best_score": 0.891956
+    },
+    {
+      "id": "rag-18",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 19.4,
+      "retrieved": [
+        "issue:vllm-project/vllm#11756",
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756"
+      ],
+      "best_score": 0.908075
+    },
+    {
+      "id": "rag-19",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 1.0,
+      "latency_ms": 18.6,
+      "retrieved": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#9134",
+        "issue:vllm-project/vllm#9134"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858"
+      ],
+      "best_score": 0.882193
+    },
+    {
+      "id": "rag-20",
+      "wording": "exact",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 18.9,
+      "retrieved": [
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#11762"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11739"
+      ],
+      "best_score": 0.910529
+    },
+    {
+      "id": "rag-01",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 77.9,
+      "retrieved": [
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#44618",
+        "issue:apache/airflow#44618",
+        "issue:apache/airflow#36090"
+      ],
+      "relevant": [
+        "issue:apache/airflow#43644"
+      ],
+      "best_score": 50.046564
+    },
+    {
+      "id": "rag-02",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 73.8,
+      "retrieved": [
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#45516"
+      ],
+      "relevant": [
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#42136"
+      ],
+      "best_score": 55.404246
+    },
+    {
+      "id": "rag-03",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 89.4,
+      "retrieved": [
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#32928",
+        "issue:apache/airflow#44443",
+        "issue:apache/airflow#32928"
+      ],
+      "relevant": [
+        "issue:apache/airflow#44738"
+      ],
+      "best_score": 63.035521
+    },
+    {
+      "id": "rag-04",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 201.9,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#8872",
+        "issue:dbt-labs/dbt-core#8872",
+        "issue:dbt-labs/dbt-core#10624"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11165"
+      ],
+      "best_score": 66.604089
+    },
+    {
+      "id": "rag-05",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 166.4,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10403"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10185"
+      ],
+      "best_score": 47.719975
+    },
+    {
+      "id": "rag-06",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 192.9,
+      "retrieved": [
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#15595",
+        "issue:duckdb/duckdb#13976",
+        "issue:apache/airflow#44127"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15542"
+      ],
+      "best_score": 39.032342
+    },
+    {
+      "id": "rag-07",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 158.3,
+      "retrieved": [
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#13500",
+        "issue:duckdb/duckdb#13500",
+        "issue:apache/airflow#44738"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#12494"
+      ],
+      "best_score": 43.457101
+    },
+    {
+      "id": "rag-08",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 187.6,
+      "retrieved": [
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#15641"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15601"
+      ],
+      "best_score": 54.736192
+    },
+    {
+      "id": "rag-09",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 108.4,
+      "retrieved": [
+        "issue:fastapi/fastapi#13175",
+        "issue:fastapi/fastapi#13175",
+        "issue:kubernetes/kubernetes#122668",
+        "issue:vllm-project/vllm#11899",
+        "issue:dbt-labs/dbt-core#4372"
+      ],
+      "relevant": [
+        "issue:fastapi/fastapi#13175"
+      ],
+      "best_score": 34.715294
+    },
+    {
+      "id": "rag-10",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 165.6,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2920"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2942"
+      ],
+      "best_score": 49.292303
+    },
+    {
+      "id": "rag-11",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 148.9,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2968",
+        "issue:langchain-ai/langgraph#740",
+        "issue:langchain-ai/langgraph#2920"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2909"
+      ],
+      "best_score": 40.219472
+    },
+    {
+      "id": "rag-12",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 149.7,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#128820",
+        "issue:kubernetes/kubernetes#129532",
+        "issue:vllm-project/vllm#11702"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129402"
+      ],
+      "best_score": 45.407921
+    },
+    {
+      "id": "rag-13",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 94.6,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#104107",
+        "issue:kubernetes/kubernetes#129261",
+        "issue:kubernetes/kubernetes#122160"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129479"
+      ],
+      "best_score": 57.888311
+    },
+    {
+      "id": "rag-14",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 137.0,
+      "retrieved": [
+        "issue:pytorch/pytorch#16417",
+        "issue:pytorch/pytorch#144397",
+        "issue:kubernetes/kubernetes#109698",
+        "issue:vllm-project/vllm#11760",
+        "issue:pytorch/pytorch#138002"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129261"
+      ],
+      "best_score": 19.494652
+    },
+    {
+      "id": "rag-15",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 74.6,
+      "retrieved": [
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#144384",
+        "issue:vllm-project/vllm#11872",
+        "issue:pytorch/pytorch#144187"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144384"
+      ],
+      "best_score": 33.446205
+    },
+    {
+      "id": "rag-16",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 110.7,
+      "retrieved": [
+        "issue:pytorch/pytorch#144397",
+        "issue:pytorch/pytorch#144397",
+        "issue:pytorch/pytorch#141799",
+        "issue:pytorch/pytorch#141799",
+        "issue:pytorch/pytorch#132628"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144397"
+      ],
+      "best_score": 22.043402
+    },
+    {
+      "id": "rag-17",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 160.7,
+      "retrieved": [
+        "issue:pytorch/pytorch#105782",
+        "issue:pytorch/pytorch#105782",
+        "issue:vllm-project/vllm#11342",
+        "issue:pytorch/pytorch#140563",
+        "issue:vllm-project/vllm#11342"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#105782"
+      ],
+      "best_score": 37.253739
+    },
+    {
+      "id": "rag-18",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 224.6,
+      "retrieved": [
+        "issue:vllm-project/vllm#11756",
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756",
+        "issue:vllm-project/vllm#10142",
+        "issue:vllm-project/vllm#11763"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756"
+      ],
+      "best_score": 27.787436
+    },
+    {
+      "id": "rag-19",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 241.8,
+      "retrieved": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858",
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858",
+        "issue:vllm-project/vllm#8089"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858"
+      ],
+      "best_score": 33.481745
+    },
+    {
+      "id": "rag-20",
+      "wording": "exact",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 191.2,
+      "retrieved": [
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#9134"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11739"
+      ],
+      "best_score": 28.299767
+    },
+    {
+      "id": "rag-01",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 125.2,
+      "retrieved": [
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#44618",
+        "issue:apache/airflow#44618",
+        "issue:apache/airflow#36090"
+      ],
+      "relevant": [
+        "issue:apache/airflow#43644"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-02",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 100.0,
+      "retrieved": [
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#45516"
+      ],
+      "relevant": [
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#42136"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-03",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 108.9,
+      "retrieved": [
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#32928",
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#43644"
+      ],
+      "relevant": [
+        "issue:apache/airflow#44738"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-04",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 231.4,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:vllm-project/vllm#11484",
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:vllm-project/vllm#11484",
+        "issue:vllm-project/vllm#8226"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11165"
+      ],
+      "best_score": 0.016393
+    },
+    {
+      "id": "rag-05",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 193.2,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:vllm-project/vllm#11281",
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:vllm-project/vllm#11281",
+        "issue:dbt-labs/dbt-core#10185"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10185"
+      ],
+      "best_score": 0.016393
+    },
+    {
+      "id": "rag-06",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 207.1,
+      "retrieved": [
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#15595",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#9379"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15542"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-07",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 172.3,
+      "retrieved": [
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#13500",
+        "issue:duckdb/duckdb#12624",
+        "issue:duckdb/duckdb#13500"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#12494"
+      ],
+      "best_score": 0.032266
+    },
+    {
+      "id": "rag-08",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 206.8,
+      "retrieved": [
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#15641"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15601"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-09",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 133.7,
+      "retrieved": [
+        "issue:fastapi/fastapi#13175",
+        "issue:fastapi/fastapi#13175",
+        "issue:kubernetes/kubernetes#122668",
+        "issue:kubernetes/kubernetes#129499",
+        "issue:kubernetes/kubernetes#122668"
+      ],
+      "relevant": [
+        "issue:fastapi/fastapi#13175"
+      ],
+      "best_score": 0.032522
+    },
+    {
+      "id": "rag-10",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 192.6,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2870",
+        "issue:langchain-ai/langgraph#2920"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2942"
+      ],
+      "best_score": 0.032522
+    },
+    {
+      "id": "rag-11",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 168.5,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2920",
+        "issue:langchain-ai/langgraph#2965",
+        "issue:langchain-ai/langgraph#2962"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2909"
+      ],
+      "best_score": 0.032258
+    },
+    {
+      "id": "rag-12",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 176.4,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129362",
+        "issue:kubernetes/kubernetes#129362",
+        "issue:kubernetes/kubernetes#128820"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129402"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-13",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 120.4,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#104107",
+        "issue:kubernetes/kubernetes#129453",
+        "issue:kubernetes/kubernetes#119407"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129479"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-14",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 161.6,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129261",
+        "issue:pytorch/pytorch#16417",
+        "issue:kubernetes/kubernetes#129261",
+        "issue:pytorch/pytorch#144397",
+        "issue:kubernetes/kubernetes#109698"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129261"
+      ],
+      "best_score": 0.029551
+    },
+    {
+      "id": "rag-15",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 104.9,
+      "retrieved": [
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#144384",
+        "issue:vllm-project/vllm#11872",
+        "issue:pytorch/pytorch#144187",
+        "issue:pytorch/pytorch#144279"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144384"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-16",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 133.8,
+      "retrieved": [
+        "issue:pytorch/pytorch#144397",
+        "issue:pytorch/pytorch#144397",
+        "issue:pytorch/pytorch#141799",
+        "issue:pytorch/pytorch#141799",
+        "issue:pytorch/pytorch#132628"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144397"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-17",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 184.7,
+      "retrieved": [
+        "issue:pytorch/pytorch#105782",
+        "issue:pytorch/pytorch#105782",
+        "issue:pytorch/pytorch#144035",
+        "issue:vllm-project/vllm#11342",
+        "issue:pytorch/pytorch#144035"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#105782"
+      ],
+      "best_score": 0.032266
+    },
+    {
+      "id": "rag-18",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 265.8,
+      "retrieved": [
+        "issue:vllm-project/vllm#11756",
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756",
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#10142"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-19",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 283.5,
+      "retrieved": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858",
+        "issue:vllm-project/vllm#11858",
+        "issue:vllm-project/vllm#8089"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858"
+      ],
+      "best_score": 0.030092
+    },
+    {
+      "id": "rag-20",
+      "wording": "exact",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 216.5,
+      "retrieved": [
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#11762",
+        "issue:vllm-project/vllm#9134"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11739"
+      ],
+      "best_score": 0.031778
+    },
+    {
+      "id": "rag-01",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 3520.8,
+      "retrieved": [
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#43644"
+      ],
+      "relevant": [
+        "issue:apache/airflow#43644"
+      ],
+      "best_score": 0.998539
+    },
+    {
+      "id": "rag-02",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4232.3,
+      "retrieved": [
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#45516"
+      ],
+      "relevant": [
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#42136"
+      ],
+      "best_score": 0.999175
+    },
+    {
+      "id": "rag-03",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4978.9,
+      "retrieved": [
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#32928",
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#43644"
+      ],
+      "relevant": [
+        "issue:apache/airflow#44738"
+      ],
+      "best_score": 0.999223
+    },
+    {
+      "id": "rag-04",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4617.0,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#8872",
+        "issue:dbt-labs/dbt-core#8872",
+        "issue:vllm-project/vllm#11484"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11165"
+      ],
+      "best_score": 0.999271
+    },
+    {
+      "id": "rag-05",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 6702.5,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:dbt-labs/dbt-core#10403"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10185"
+      ],
+      "best_score": 0.998032
+    },
+    {
+      "id": "rag-06",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 5098.4,
+      "retrieved": [
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#10037",
+        "issue:duckdb/duckdb#9379",
+        "issue:duckdb/duckdb#15595"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15542"
+      ],
+      "best_score": 0.998436
+    },
+    {
+      "id": "rag-07",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4134.1,
+      "retrieved": [
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#13500",
+        "issue:duckdb/duckdb#13500",
+        "issue:duckdb/duckdb#12624"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#12494"
+      ],
+      "best_score": 0.999696
+    },
+    {
+      "id": "rag-08",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4556.3,
+      "retrieved": [
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#15641",
+        "issue:duckdb/duckdb#13976"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15601"
+      ],
+      "best_score": 0.999205
+    },
+    {
+      "id": "rag-09",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4917.5,
+      "retrieved": [
+        "issue:fastapi/fastapi#13175",
+        "issue:fastapi/fastapi#13175",
+        "issue:fastapi/fastapi#617",
+        "issue:kubernetes/kubernetes#122668",
+        "issue:kubernetes/kubernetes#129499"
+      ],
+      "relevant": [
+        "issue:fastapi/fastapi#13175"
+      ],
+      "best_score": 0.590154
+    },
+    {
+      "id": "rag-10",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4563.3,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2942"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2942"
+      ],
+      "best_score": 0.999318
+    },
+    {
+      "id": "rag-11",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 5296.7,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2965",
+        "issue:langchain-ai/langgraph#740",
+        "issue:langchain-ai/langgraph#2942"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2909"
+      ],
+      "best_score": 0.999858
+    },
+    {
+      "id": "rag-12",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4766.4,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129362",
+        "issue:kubernetes/kubernetes#128820",
+        "issue:kubernetes/kubernetes#129362"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129402"
+      ],
+      "best_score": 0.998833
+    },
+    {
+      "id": "rag-13",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4201.0,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#129261",
+        "issue:kubernetes/kubernetes#129453",
+        "issue:kubernetes/kubernetes#129385"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129479"
+      ],
+      "best_score": 0.996746
+    },
+    {
+      "id": "rag-14",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 5410.4,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129261",
+        "issue:kubernetes/kubernetes#129261",
+        "issue:vllm-project/vllm#11873",
+        "issue:kubernetes/kubernetes#109698",
+        "issue:vllm-project/vllm#9203"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129261"
+      ],
+      "best_score": 0.993765
+    },
+    {
+      "id": "rag-15",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4462.7,
+      "retrieved": [
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#144384"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144384"
+      ],
+      "best_score": 0.992044
+    },
+    {
+      "id": "rag-16",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4723.1,
+      "retrieved": [
+        "issue:pytorch/pytorch#144397",
+        "issue:pytorch/pytorch#144397",
+        "issue:pytorch/pytorch#141799",
+        "issue:pytorch/pytorch#141799",
+        "issue:pytorch/pytorch#144289"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144397"
+      ],
+      "best_score": 0.980463
+    },
+    {
+      "id": "rag-17",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4949.7,
+      "retrieved": [
+        "issue:pytorch/pytorch#105782",
+        "issue:pytorch/pytorch#105782",
+        "issue:pytorch/pytorch#144035",
+        "issue:vllm-project/vllm#11342",
+        "issue:pytorch/pytorch#144035"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#105782"
+      ],
+      "best_score": 0.999875
+    },
+    {
+      "id": "rag-18",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 5383.2,
+      "retrieved": [
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756",
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756",
+        "issue:vllm-project/vllm#10142"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756"
+      ],
+      "best_score": 0.998738
+    },
+    {
+      "id": "rag-19",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4451.1,
+      "retrieved": [
+        "issue:vllm-project/vllm#11858",
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858",
+        "issue:vllm-project/vllm#8089"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858"
+      ],
+      "best_score": 0.992551
+    },
+    {
+      "id": "rag-20",
+      "wording": "exact",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4635.8,
+      "retrieved": [
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#11739"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11739"
+      ],
+      "best_score": 0.999311
+    },
+    {
+      "id": "rag-01",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 50.0,
+      "retrieved": [
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#44618",
+        "issue:apache/airflow#44618"
+      ],
+      "relevant": [
+        "issue:apache/airflow#43644"
+      ],
+      "best_score": 0.813557
+    },
+    {
+      "id": "rag-02",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 0.3333333333333333,
+      "latency_ms": 20.2,
+      "retrieved": [
+        "issue:apache/airflow#45516",
+        "issue:apache/airflow#45516",
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#45376"
+      ],
+      "relevant": [
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#42136"
+      ],
+      "best_score": 0.800192
+    },
+    {
+      "id": "rag-03",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.25,
+      "latency_ms": 28.9,
+      "retrieved": [
+        "issue:apache/airflow#35272",
+        "issue:apache/airflow#44443",
+        "issue:apache/airflow#35272",
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#44443"
+      ],
+      "relevant": [
+        "issue:apache/airflow#44738"
+      ],
+      "best_score": 0.794255
+    },
+    {
+      "id": "rag-04",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 27.7,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#10624",
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#11186",
+        "issue:dbt-labs/dbt-core#8872"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11165"
+      ],
+      "best_score": 0.804633
+    },
+    {
+      "id": "rag-05",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 28.7,
+      "retrieved": [
+        "issue:vllm-project/vllm#11867",
+        "issue:vllm-project/vllm#11451",
+        "issue:vllm-project/vllm#11281",
+        "issue:vllm-project/vllm#11681",
+        "issue:vllm-project/vllm#11281"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10185"
+      ],
+      "best_score": 0.662639
+    },
+    {
+      "id": "rag-06",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 29.6,
+      "retrieved": [
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#11261",
+        "issue:duckdb/duckdb#11261",
+        "issue:duckdb/duckdb#15512"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15542"
+      ],
+      "best_score": 0.762393
+    },
+    {
+      "id": "rag-07",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 20.2,
+      "retrieved": [
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#10275",
+        "issue:duckdb/duckdb#15640",
+        "issue:duckdb/duckdb#13500"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#12494"
+      ],
+      "best_score": 0.770097
+    },
+    {
+      "id": "rag-08",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 27.8,
+      "retrieved": [
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#9379"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15601"
+      ],
+      "best_score": 0.847459
+    },
+    {
+      "id": "rag-09",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 27.8,
+      "retrieved": [
+        "issue:fastapi/fastapi#13175",
+        "issue:fastapi/fastapi#13175",
+        "issue:apache/airflow#45304",
+        "issue:fastapi/fastapi#10177",
+        "issue:fastapi/fastapi#617"
+      ],
+      "relevant": [
+        "issue:fastapi/fastapi#13175"
+      ],
+      "best_score": 0.767455
+    },
+    {
+      "id": "rag-10",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 26.0,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2831",
+        "issue:langchain-ai/langgraph#2831",
+        "issue:langchain-ai/langgraph#2929"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2942"
+      ],
+      "best_score": 0.811092
+    },
+    {
+      "id": "rag-11",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 22.4,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2831",
+        "issue:langchain-ai/langgraph#2938"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2909"
+      ],
+      "best_score": 0.847857
+    },
+    {
+      "id": "rag-12",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 23.2,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129362",
+        "issue:kubernetes/kubernetes#129362",
+        "issue:kubernetes/kubernetes#72226"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129402"
+      ],
+      "best_score": 0.797589
+    },
+    {
+      "id": "rag-13",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 21.5,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#119187",
+        "issue:kubernetes/kubernetes#128284",
+        "issue:kubernetes/kubernetes#129552"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129479"
+      ],
+      "best_score": 0.807178
+    },
+    {
+      "id": "rag-14",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 24.4,
+      "retrieved": [
+        "issue:vllm-project/vllm#11893",
+        "issue:vllm-project/vllm#11760",
+        "issue:vllm-project/vllm#9176",
+        "issue:vllm-project/vllm#9176",
+        "issue:vllm-project/vllm#10648"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129261"
+      ],
+      "best_score": 0.652535
+    },
+    {
+      "id": "rag-15",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 26.8,
+      "retrieved": [
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#89954",
+        "issue:pytorch/pytorch#137284",
+        "issue:pytorch/pytorch#128150"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144384"
+      ],
+      "best_score": 0.79087
+    },
+    {
+      "id": "rag-16",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 24.7,
+      "retrieved": [
+        "issue:vllm-project/vllm#9157",
+        "issue:vllm-project/vllm#11569",
+        "issue:vllm-project/vllm#9157",
+        "issue:vllm-project/vllm#8225",
+        "issue:vllm-project/vllm#11760"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144397"
+      ],
+      "best_score": 0.734712
+    },
+    {
+      "id": "rag-17",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.25,
+      "latency_ms": 19.4,
+      "retrieved": [
+        "issue:pytorch/pytorch#140563",
+        "issue:pytorch/pytorch#140563",
+        "issue:vllm-project/vllm#11247",
+        "issue:pytorch/pytorch#105782",
+        "issue:vllm-project/vllm#11247"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#105782"
+      ],
+      "best_score": 0.714958
+    },
+    {
+      "id": "rag-18",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 24.8,
+      "retrieved": [
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756",
+        "issue:vllm-project/vllm#11756",
+        "issue:vllm-project/vllm#8197"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756"
+      ],
+      "best_score": 0.809596
+    },
+    {
+      "id": "rag-19",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 1.0,
+      "latency_ms": 19.9,
+      "retrieved": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#5491",
+        "issue:vllm-project/vllm#1610",
+        "issue:vllm-project/vllm#9157"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858"
+      ],
+      "best_score": 0.799978
+    },
+    {
+      "id": "rag-20",
+      "wording": "paraphrased",
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 23.8,
+      "retrieved": [
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#11342",
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#11342",
+        "issue:vllm-project/vllm#11748"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11739"
+      ],
+      "best_score": 0.809837
+    },
+    {
+      "id": "rag-01",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 123.1,
+      "retrieved": [
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#45516",
+        "issue:apache/airflow#44618",
+        "issue:apache/airflow#44618"
+      ],
+      "relevant": [
+        "issue:apache/airflow#43644"
+      ],
+      "best_score": 26.058239
+    },
+    {
+      "id": "rag-02",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 134.0,
+      "retrieved": [
+        "issue:apache/airflow#32928",
+        "issue:apache/airflow#45516",
+        "issue:apache/airflow#45516",
+        "issue:apache/airflow#45376",
+        "issue:apache/airflow#32928"
+      ],
+      "relevant": [
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#42136"
+      ],
+      "best_score": 30.891772
+    },
+    {
+      "id": "rag-03",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.5,
+      "latency_ms": 146.9,
+      "retrieved": [
+        "issue:apache/airflow#32928",
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#44443",
+        "issue:apache/airflow#44127",
+        "issue:apache/airflow#44738"
+      ],
+      "relevant": [
+        "issue:apache/airflow#44738"
+      ],
+      "best_score": 47.157063
+    },
+    {
+      "id": "rag-04",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 170.1,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#10624",
+        "issue:dbt-labs/dbt-core#11186",
+        "issue:dbt-labs/dbt-core#8872"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11165"
+      ],
+      "best_score": 48.245379
+    },
+    {
+      "id": "rag-05",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 1.0,
+      "latency_ms": 121.3,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:dbt-labs/dbt-core#8872",
+        "issue:dbt-labs/dbt-core#11186",
+        "issue:dbt-labs/dbt-core#8872"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10185"
+      ],
+      "best_score": 29.810711
+    },
+    {
+      "id": "rag-06",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 154.7,
+      "retrieved": [
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#11261",
+        "issue:pytorch/pytorch#143890",
+        "issue:duckdb/duckdb#10779",
+        "issue:duckdb/duckdb#15542"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15542"
+      ],
+      "best_score": 21.180192
+    },
+    {
+      "id": "rag-07",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 68.8,
+      "retrieved": [
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15399",
+        "issue:duckdb/duckdb#15060",
+        "issue:duckdb/duckdb#15640",
+        "issue:duckdb/duckdb#15060"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#12494"
+      ],
+      "best_score": 20.89239
+    },
+    {
+      "id": "rag-08",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 194.2,
+      "retrieved": [
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15595",
+        "issue:duckdb/duckdb#15600"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15601"
+      ],
+      "best_score": 32.400192
+    },
+    {
+      "id": "rag-09",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 90.9,
+      "retrieved": [
+        "issue:fastapi/fastapi#13175",
+        "issue:apache/airflow#45304",
+        "issue:apache/airflow#43872",
+        "issue:fastapi/fastapi#13175",
+        "issue:langchain-ai/langgraph#2870"
+      ],
+      "relevant": [
+        "issue:fastapi/fastapi#13175"
+      ],
+      "best_score": 24.845112
+    },
+    {
+      "id": "rag-10",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 154.5,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2831",
+        "issue:langchain-ai/langgraph#2831",
+        "issue:langchain-ai/langgraph#2937"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2942"
+      ],
+      "best_score": 37.687815
+    },
+    {
+      "id": "rag-11",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 157.3,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2938",
+        "issue:langchain-ai/langgraph#2938",
+        "issue:langchain-ai/langgraph#2920",
+        "issue:langchain-ai/langgraph#2920",
+        "issue:langchain-ai/langgraph#593"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2909"
+      ],
+      "best_score": 26.527457
+    },
+    {
+      "id": "rag-12",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 61.2,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#122568",
+        "issue:kubernetes/kubernetes#109698",
+        "issue:kubernetes/kubernetes#104107",
+        "issue:kubernetes/kubernetes#115054"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129402"
+      ],
+      "best_score": 20.68048
+    },
+    {
+      "id": "rag-13",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 83.9,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#129479",
+        "issue:apache/airflow#44443",
+        "issue:kubernetes/kubernetes#104107",
+        "issue:apache/airflow#44443"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129479"
+      ],
+      "best_score": 27.604996
+    },
+    {
+      "id": "rag-14",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 141.3,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129261",
+        "issue:vllm-project/vllm#9134",
+        "issue:dbt-labs/dbt-core#11123",
+        "issue:langchain-ai/langgraph#2943",
+        "issue:kubernetes/kubernetes#128643"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129261"
+      ],
+      "best_score": 16.698539
+    },
+    {
+      "id": "rag-15",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 85.1,
+      "retrieved": [
+        "issue:pytorch/pytorch#137284",
+        "issue:pytorch/pytorch#144321",
+        "issue:duckdb/duckdb#15542",
+        "issue:vllm-project/vllm#5404",
+        "issue:vllm-project/vllm#11162"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144384"
+      ],
+      "best_score": 20.448146
+    },
+    {
+      "id": "rag-16",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 144.7,
+      "retrieved": [
+        "issue:pytorch/pytorch#144397",
+        "issue:pytorch/pytorch#143734",
+        "issue:vllm-project/vllm#5003",
+        "issue:dbt-labs/dbt-core#10384",
+        "issue:vllm-project/vllm#9157"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144397"
+      ],
+      "best_score": 23.796347
+    },
+    {
+      "id": "rag-17",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.5,
+      "latency_ms": 74.6,
+      "retrieved": [
+        "issue:pytorch/pytorch#140563",
+        "issue:pytorch/pytorch#105782",
+        "issue:kubernetes/kubernetes#74551",
+        "issue:kubernetes/kubernetes#72226",
+        "issue:pytorch/pytorch#105782"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#105782"
+      ],
+      "best_score": 24.17288
+    },
+    {
+      "id": "rag-18",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 147.0,
+      "retrieved": [
+        "issue:vllm-project/vllm#8307",
+        "issue:vllm-project/vllm#10648",
+        "issue:fastapi/fastapi#617",
+        "issue:duckdb/duckdb#12494",
+        "issue:vllm-project/vllm#11702"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756"
+      ],
+      "best_score": 16.853208
+    },
+    {
+      "id": "rag-19",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 0.3333333333333333,
+      "latency_ms": 177.1,
+      "retrieved": [
+        "issue:vllm-project/vllm#9203",
+        "issue:pytorch/pytorch#138118",
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11819",
+        "issue:pytorch/pytorch#129682"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858"
+      ],
+      "best_score": 17.800856
+    },
+    {
+      "id": "rag-20",
+      "wording": "paraphrased",
+      "mode": "sparse",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 188.0,
+      "retrieved": [
+        "issue:vllm-project/vllm#11162",
+        "issue:vllm-project/vllm#11853",
+        "issue:pytorch/pytorch#143795",
+        "issue:pytorch/pytorch#86048",
+        "issue:vllm-project/vllm#11162"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11739"
+      ],
+      "best_score": 17.906295
+    },
+    {
+      "id": "rag-01",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 172.1,
+      "retrieved": [
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#44618",
+        "issue:apache/airflow#44618",
+        "issue:apache/airflow#45516"
+      ],
+      "relevant": [
+        "issue:apache/airflow#43644"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-02",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 0.3333333333333333,
+      "latency_ms": 155.3,
+      "retrieved": [
+        "issue:apache/airflow#45516",
+        "issue:apache/airflow#45516",
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#45376",
+        "issue:apache/airflow#42136"
+      ],
+      "relevant": [
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#42136"
+      ],
+      "best_score": 0.031054
+    },
+    {
+      "id": "rag-03",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.5,
+      "latency_ms": 149.6,
+      "retrieved": [
+        "issue:apache/airflow#44443",
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#32928",
+        "issue:apache/airflow#35272",
+        "issue:apache/airflow#44738"
+      ],
+      "relevant": [
+        "issue:apache/airflow#44738"
+      ],
+      "best_score": 0.032002
+    },
+    {
+      "id": "rag-04",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 197.2,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#10624",
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#11186",
+        "issue:dbt-labs/dbt-core#8872"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11165"
+      ],
+      "best_score": 0.032522
+    },
+    {
+      "id": "rag-05",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 1.0,
+      "latency_ms": 170.8,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:vllm-project/vllm#11867",
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:vllm-project/vllm#11451",
+        "issue:vllm-project/vllm#11281"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10185"
+      ],
+      "best_score": 0.016393
+    },
+    {
+      "id": "rag-06",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 217.2,
+      "retrieved": [
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#11261",
+        "issue:duckdb/duckdb#11261",
+        "issue:duckdb/duckdb#10037"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15542"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-07",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.5,
+      "latency_ms": 114.1,
+      "retrieved": [
+        "issue:duckdb/duckdb#15640",
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#12494",
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15399"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#12494"
+      ],
+      "best_score": 0.03031
+    },
+    {
+      "id": "rag-08",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 228.2,
+      "retrieved": [
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#15600"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15601"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-09",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 118.5,
+      "retrieved": [
+        "issue:fastapi/fastapi#13175",
+        "issue:apache/airflow#45304",
+        "issue:fastapi/fastapi#13175",
+        "issue:apache/airflow#43872",
+        "issue:apache/airflow#43872"
+      ],
+      "relevant": [
+        "issue:fastapi/fastapi#13175"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-10",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 189.3,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2831",
+        "issue:langchain-ai/langgraph#2831",
+        "issue:langchain-ai/langgraph#2929"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2942"
+      ],
+      "best_score": 0.032522
+    },
+    {
+      "id": "rag-11",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.25,
+      "latency_ms": 185.6,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2938",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2920",
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2909"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2909"
+      ],
+      "best_score": 0.029551
+    },
+    {
+      "id": "rag-12",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 120.3,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#115054",
+        "issue:kubernetes/kubernetes#129362",
+        "issue:kubernetes/kubernetes#115054"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129402"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-13",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 112.6,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#129479",
+        "issue:apache/airflow#44443",
+        "issue:kubernetes/kubernetes#119187",
+        "issue:kubernetes/kubernetes#104107"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129479"
+      ],
+      "best_score": 0.032522
+    },
+    {
+      "id": "rag-14",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 167.9,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129261",
+        "issue:vllm-project/vllm#11893",
+        "issue:vllm-project/vllm#11760",
+        "issue:vllm-project/vllm#9134",
+        "issue:dbt-labs/dbt-core#11123"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129261"
+      ],
+      "best_score": 0.016393
+    },
+    {
+      "id": "rag-15",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 111.4,
+      "retrieved": [
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#144321",
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#122123",
+        "issue:pytorch/pytorch#137284"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144384"
+      ],
+      "best_score": 0.030835
+    },
+    {
+      "id": "rag-16",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.25,
+      "latency_ms": 199.9,
+      "retrieved": [
+        "issue:vllm-project/vllm#9157",
+        "issue:vllm-project/vllm#11539",
+        "issue:vllm-project/vllm#11899",
+        "issue:pytorch/pytorch#144397",
+        "issue:vllm-project/vllm#9157"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144397"
+      ],
+      "best_score": 0.029469
+    },
+    {
+      "id": "rag-17",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.5,
+      "latency_ms": 94.9,
+      "retrieved": [
+        "issue:pytorch/pytorch#140563",
+        "issue:pytorch/pytorch#105782",
+        "issue:pytorch/pytorch#105782",
+        "issue:vllm-project/vllm#11247",
+        "issue:vllm-project/vllm#8237"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#105782"
+      ],
+      "best_score": 0.032787
+    },
+    {
+      "id": "rag-18",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 0.3333333333333333,
+      "latency_ms": 178.3,
+      "retrieved": [
+        "issue:vllm-project/vllm#4763",
+        "issue:vllm-project/vllm#8225",
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#8307",
+        "issue:vllm-project/vllm#10648"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756"
+      ],
+      "best_score": 0.029644
+    },
+    {
+      "id": "rag-19",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 1.0,
+      "latency_ms": 212.2,
+      "retrieved": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#9203",
+        "issue:pytorch/pytorch#138118",
+        "issue:pytorch/pytorch#129682"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858"
+      ],
+      "best_score": 0.031778
+    },
+    {
+      "id": "rag-20",
+      "wording": "paraphrased",
+      "mode": "hybrid",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.25,
+      "latency_ms": 230.5,
+      "retrieved": [
+        "issue:vllm-project/vllm#11853",
+        "issue:vllm-project/vllm#11853",
+        "issue:vllm-project/vllm#11162",
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#11342"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11739"
+      ],
+      "best_score": 0.029116
+    },
+    {
+      "id": "rag-01",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4972.1,
+      "retrieved": [
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#43644",
+        "issue:apache/airflow#44618",
+        "issue:apache/airflow#44618",
+        "issue:apache/airflow#45516"
+      ],
+      "relevant": [
+        "issue:apache/airflow#43644"
+      ],
+      "best_score": 0.974357
+    },
+    {
+      "id": "rag-02",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 0.5,
+      "latency_ms": 4594.4,
+      "retrieved": [
+        "issue:apache/airflow#27348",
+        "issue:apache/airflow#42136",
+        "issue:apache/airflow#45516",
+        "issue:apache/airflow#45516",
+        "issue:apache/airflow#42136"
+      ],
+      "relevant": [
+        "issue:apache/airflow#45519",
+        "issue:apache/airflow#42136"
+      ],
+      "best_score": 0.945987
+    },
+    {
+      "id": "rag-03",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.3333333333333333,
+      "latency_ms": 5286.7,
+      "retrieved": [
+        "issue:apache/airflow#32928",
+        "issue:apache/airflow#32928",
+        "issue:apache/airflow#44738",
+        "issue:apache/airflow#35272",
+        "issue:apache/airflow#42542"
+      ],
+      "relevant": [
+        "issue:apache/airflow#44738"
+      ],
+      "best_score": 0.831977
+    },
+    {
+      "id": "rag-04",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4341.2,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#11165",
+        "issue:dbt-labs/dbt-core#10624",
+        "issue:dbt-labs/dbt-core#8872",
+        "issue:dbt-labs/dbt-core#11202"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11165"
+      ],
+      "best_score": 0.825993
+    },
+    {
+      "id": "rag-05",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 0.5,
+      "mrr_at_5": 1.0,
+      "latency_ms": 5360.1,
+      "retrieved": [
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:dbt-labs/dbt-core#8872",
+        "issue:dbt-labs/dbt-core#8872",
+        "issue:dbt-labs/dbt-core#10185",
+        "issue:dbt-labs/dbt-core#11186"
+      ],
+      "relevant": [
+        "issue:dbt-labs/dbt-core#11202",
+        "issue:dbt-labs/dbt-core#10185"
+      ],
+      "best_score": 0.064648
+    },
+    {
+      "id": "rag-06",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 5239.4,
+      "retrieved": [
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#11261",
+        "issue:duckdb/duckdb#14961",
+        "issue:duckdb/duckdb#15542",
+        "issue:duckdb/duckdb#11261"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15542"
+      ],
+      "best_score": 0.230676
+    },
+    {
+      "id": "rag-07",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 6122.7,
+      "retrieved": [
+        "issue:duckdb/duckdb#15640",
+        "issue:duckdb/duckdb#15640",
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15526",
+        "issue:duckdb/duckdb#13500"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#12494"
+      ],
+      "best_score": 0.122006
+    },
+    {
+      "id": "rag-08",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 5378.0,
+      "retrieved": [
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15601",
+        "issue:duckdb/duckdb#15600",
+        "issue:duckdb/duckdb#13976",
+        "issue:duckdb/duckdb#13976"
+      ],
+      "relevant": [
+        "issue:duckdb/duckdb#15601"
+      ],
+      "best_score": 0.969568
+    },
+    {
+      "id": "rag-09",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.5,
+      "latency_ms": 4696.3,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2870",
+        "issue:fastapi/fastapi#13175",
+        "issue:apache/airflow#45304",
+        "issue:apache/airflow#43872",
+        "issue:apache/airflow#45302"
+      ],
+      "relevant": [
+        "issue:fastapi/fastapi#13175"
+      ],
+      "best_score": 0.148598
+    },
+    {
+      "id": "rag-10",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 5070.3,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2831",
+        "issue:langchain-ai/langgraph#2831"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2942"
+      ],
+      "best_score": 0.986621
+    },
+    {
+      "id": "rag-11",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 6456.9,
+      "retrieved": [
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#2909",
+        "issue:langchain-ai/langgraph#593",
+        "issue:langchain-ai/langgraph#2942",
+        "issue:langchain-ai/langgraph#2920"
+      ],
+      "relevant": [
+        "issue:langchain-ai/langgraph#2909"
+      ],
+      "best_score": 0.987815
+    },
+    {
+      "id": "rag-12",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4344.2,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#129402",
+        "issue:kubernetes/kubernetes#115054",
+        "issue:kubernetes/kubernetes#104107",
+        "issue:kubernetes/kubernetes#129362"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129402"
+      ],
+      "best_score": 0.95332
+    },
+    {
+      "id": "rag-13",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4330.5,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#129479",
+        "issue:kubernetes/kubernetes#104107",
+        "issue:kubernetes/kubernetes#104107",
+        "issue:kubernetes/kubernetes#119187"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129479"
+      ],
+      "best_score": 0.571974
+    },
+    {
+      "id": "rag-14",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4355.2,
+      "retrieved": [
+        "issue:kubernetes/kubernetes#129261",
+        "issue:vllm-project/vllm#10648",
+        "issue:vllm-project/vllm#11760",
+        "issue:langchain-ai/langgraph#1266",
+        "issue:kubernetes/kubernetes#119645"
+      ],
+      "relevant": [
+        "issue:kubernetes/kubernetes#129261"
+      ],
+      "best_score": 0.306775
+    },
+    {
+      "id": "rag-15",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4414.9,
+      "retrieved": [
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#144384",
+        "issue:pytorch/pytorch#144321",
+        "issue:pytorch/pytorch#142839",
+        "issue:pytorch/pytorch#137284"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144384"
+      ],
+      "best_score": 0.983959
+    },
+    {
+      "id": "rag-16",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.5,
+      "latency_ms": 4178.6,
+      "retrieved": [
+        "issue:vllm-project/vllm#8225",
+        "issue:pytorch/pytorch#144397",
+        "issue:vllm-project/vllm#9157",
+        "issue:vllm-project/vllm#11760",
+        "issue:vllm-project/vllm#9157"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#144397"
+      ],
+      "best_score": 0.116117
+    },
+    {
+      "id": "rag-17",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 4232.5,
+      "retrieved": [
+        "issue:pytorch/pytorch#105782",
+        "issue:pytorch/pytorch#105782",
+        "issue:pytorch/pytorch#140563",
+        "issue:pytorch/pytorch#143890",
+        "issue:kubernetes/kubernetes#127272"
+      ],
+      "relevant": [
+        "issue:pytorch/pytorch#105782"
+      ],
+      "best_score": 0.015788
+    },
+    {
+      "id": "rag-18",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "latency_ms": 4660.4,
+      "retrieved": [
+        "issue:vllm-project/vllm#11484",
+        "issue:vllm-project/vllm#8291",
+        "issue:vllm-project/vllm#8225",
+        "issue:vllm-project/vllm#8307",
+        "issue:vllm-project/vllm#8225"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11763",
+        "issue:vllm-project/vllm#11756"
+      ],
+      "best_score": 0.239629
+    },
+    {
+      "id": "rag-19",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 5709.9,
+      "retrieved": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858",
+        "issue:pytorch/pytorch#129682",
+        "issue:vllm-project/vllm#9203"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11819",
+        "issue:vllm-project/vllm#11858"
+      ],
+      "best_score": 0.564892
+    },
+    {
+      "id": "rag-20",
+      "wording": "paraphrased",
+      "mode": "hybrid_rerank",
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "latency_ms": 5151.9,
+      "retrieved": [
+        "issue:vllm-project/vllm#11739",
+        "issue:vllm-project/vllm#11162",
+        "issue:vllm-project/vllm#11748",
+        "issue:vllm-project/vllm#11162",
+        "issue:vllm-project/vllm#11853"
+      ],
+      "relevant": [
+        "issue:vllm-project/vllm#11739"
+      ],
+      "best_score": 0.431056
+    }
+  ]
+}
